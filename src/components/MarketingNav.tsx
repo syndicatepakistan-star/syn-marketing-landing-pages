@@ -1,4 +1,4 @@
-import { AI_CONTENT_PACK as pack } from "@/data/aiContentAutomation";
+import { useEffect, useId, useState } from "react";
 import { PressLogosStrip } from "@/components/PressLogosStrip";
 
 const SITE = "https://the-syndicate.com";
@@ -16,74 +16,205 @@ const RIGHT_NAV = [
   { label: "Affiliate", href: `${SITE}/affiliate` },
 ] as const;
 
-export function MarketingNav() {
+const ALL_NAV = [...LEFT_NAV, ...RIGHT_NAV] as const;
+
+const desktopLinkClass =
+  "group relative inline-flex min-h-11 shrink-0 items-center px-1 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/80 transition duration-200 hover:text-emerald-200 xl:text-[13px]";
+
+export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 1024px)").matches) setMenuOpen(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   return (
     <div id="top" className="relative z-40 w-full">
       <PressLogosStrip className="border-b border-white/10" />
 
-      <header className="border-b border-white/10 bg-black/70 backdrop-blur-md">
-        <div className="mx-auto flex w-[min(96vw,70vw)] max-w-none items-center gap-3 py-3.5 sm:gap-4 sm:py-4">
-          <nav className="flex min-w-0 flex-1 items-center justify-end gap-5 sm:gap-7 lg:gap-8" aria-label="Primary left">
-            {LEFT_NAV.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative shrink-0 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 transition duration-200 hover:text-emerald-200 sm:text-[12px] lg:text-[13px]"
-              >
-                {item.label}
+      <header className="relative z-40 border-b border-white/10 bg-black/70 backdrop-blur-md">
+        <div className="landing-shell flex items-center gap-3 py-3 md:gap-4 md:py-3.5 lg:py-4">
+          {/* Phone / tablet: menu + logo + CTA */}
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/50 text-white transition hover:border-emerald-300/50 hover:text-emerald-200"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span className="sr-only">{menuOpen ? "Close" : "Menu"}</span>
+              <span aria-hidden className="flex w-5 flex-col gap-1.5">
                 <span
-                  aria-hidden
-                  className="absolute -bottom-1 left-0 h-px w-0 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)] transition-all duration-200 group-hover:w-full"
+                  className={`h-0.5 w-full bg-current transition ${menuOpen ? "translate-y-2 rotate-45" : ""}`}
                 />
-              </a>
-            ))}
-          </nav>
-
-          <a
-            href={`${SITE}/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-6 inline-flex shrink-0 items-center transition duration-200 hover:opacity-90 hover:drop-shadow-[0_0_14px_rgba(245,200,20,0.35)] sm:mx-10 lg:mx-14"
-          >
-            <img
-              src="/assets/logo-nav.webp"
-              alt="The Syndicate"
-              className="h-8 w-auto object-contain sm:h-10"
-              width={148}
-              height={40}
-            />
-          </a>
-
-          <nav className="flex min-w-0 flex-1 items-center justify-start gap-5 sm:gap-7 lg:gap-8" aria-label="Primary right">
-            {RIGHT_NAV.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative shrink-0 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 transition duration-200 hover:text-emerald-200 sm:text-[12px] lg:text-[13px]"
-              >
-                {item.label}
                 <span
-                  aria-hidden
-                  className="absolute -bottom-1 left-0 h-px w-0 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)] transition-all duration-200 group-hover:w-full"
+                  className={`h-0.5 w-full bg-current transition ${menuOpen ? "opacity-0" : ""}`}
                 />
-              </a>
-            ))}
-          </nav>
+                <span
+                  className={`h-0.5 w-full bg-current transition ${menuOpen ? "-translate-y-2 -rotate-45" : ""}`}
+                />
+              </span>
+            </button>
 
-          <a
-            href={pack.checkoutUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-2 shrink-0 rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-3 py-2.5 font-mono text-[10px] font-black uppercase tracking-[0.14em] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.3)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200/80 hover:text-white hover:shadow-[0_0_32px_rgba(52,211,153,0.6)] sm:ml-3 sm:px-4 sm:text-[11px]"
-          >
-            Unlock Full Pack
-          </a>
+            <a
+              href={`${SITE}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mx-auto inline-flex shrink-0 items-center transition duration-200 hover:opacity-90"
+            >
+              <img
+                src="/assets/logo-nav.webp"
+                alt="The Syndicate"
+                className="h-8 w-auto object-contain md:h-9"
+                width={148}
+                height={40}
+              />
+            </a>
+
+            <a
+              href={checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-3 py-2 font-mono text-[10px] font-black uppercase tracking-[0.12em] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.3)] transition hover:border-emerald-200/80 hover:text-white md:px-3.5 md:text-[11px]"
+            >
+              Unlock
+            </a>
+          </div>
+
+          {/* Desktop: full nav row */}
+          <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex xl:gap-4">
+            <nav
+              className="flex min-w-0 flex-1 items-center justify-end gap-4 xl:gap-7"
+              aria-label="Primary left"
+            >
+              {LEFT_NAV.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={desktopLinkClass}
+                >
+                  {item.label}
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-px w-0 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)] transition-all duration-200 group-hover:w-full"
+                  />
+                </a>
+              ))}
+            </nav>
+
+            <a
+              href={`${SITE}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mx-6 inline-flex shrink-0 items-center transition duration-200 hover:opacity-90 hover:drop-shadow-[0_0_14px_rgba(245,200,20,0.35)] xl:mx-10"
+            >
+              <img
+                src="/assets/logo-nav.webp"
+                alt="The Syndicate"
+                className="h-10 w-auto object-contain"
+                width={148}
+                height={40}
+              />
+            </a>
+
+            <nav
+              className="flex min-w-0 flex-1 items-center justify-start gap-4 xl:gap-7"
+              aria-label="Primary right"
+            >
+              {RIGHT_NAV.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={desktopLinkClass}
+                >
+                  {item.label}
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-px w-0 bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.75)] transition-all duration-200 group-hover:w-full"
+                  />
+                </a>
+              ))}
+            </nav>
+
+            <a
+              href={checkoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-2 inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-4 py-2.5 font-mono text-[11px] font-black uppercase tracking-[0.14em] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.3)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200/80 hover:text-white hover:shadow-[0_0_32px_rgba(52,211,153,0.6)]"
+            >
+              Unlock Full Pack
+            </a>
+          </div>
         </div>
+
+        {menuOpen ? (
+          <div
+            id={menuId}
+            className="border-t border-white/10 bg-black/95 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
+          >
+            <nav className="landing-shell flex flex-col gap-1 py-4" aria-label="Mobile">
+              {ALL_NAV.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center rounded-xl px-3 font-mono text-[13px] font-bold uppercase tracking-[0.14em] text-white/85 transition hover:bg-white/5 hover:text-emerald-200"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a
+                href={checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-4 font-mono text-[12px] font-black uppercase tracking-[0.14em] text-emerald-100"
+                onClick={() => setMenuOpen(false)}
+              >
+                Unlock Full Pack
+              </a>
+            </nav>
+          </div>
+        ) : null}
       </header>
+
+      {menuOpen ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-30 bg-black/55 lg:hidden"
+          aria-label="Close menu overlay"
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

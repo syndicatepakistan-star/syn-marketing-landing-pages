@@ -1,8 +1,42 @@
-/** Public demo CDN (same as Frontend-Dashboard packDemoLinks). */
+/** Public demo CDN — mirrored from Frontend-Dashboard packDemoLinks. */
 export const DEMO_CDN_BASE = "https://cdn.the-syndicate.com";
-export const AI_CONTENT_TRAILER_DIR = "Programs Demos/Ai Content Automation";
+
+const AGENTIC_TRAILER_DIR = "Programs Demos/Ai Automation Trailer";
+const AI_CONTENT_TRAILER_DIR = "Programs Demos/Ai Content Automation";
+const TRADING_TRAILER_DIR = "Programs Demos/Trading Trailer";
+const BUSINESS_MODELS_TRAILER_DIR = "Programs Demos/11 Business Models Trailer";
+const BUSINESS_PSYCHOLOGY_TRAILER_DIR = "Programs Demos/11 Business Behaviour Psychology";
 
 const MODULE_DEMO_OBJECT_KEYS: Record<string, string> = {
+  // ——— Agentic AI ———
+  agentic_ai_c01: `${AGENTIC_TRAILER_DIR}/Build a blog writing agent with n8n_converted.mp4`,
+  agentic_ai_c02: `${AGENTIC_TRAILER_DIR}/Build Watsapp Agent In N8N_converted.mp4`,
+  agentic_ai_c03: `${AGENTIC_TRAILER_DIR}/Build Apps With secret Claude Code Skill_converted.mp4`,
+  agentic_ai_c04: `${AGENTIC_TRAILER_DIR}/Claude Code + Consensus = INSANE $50k+ App Ideas_converted.mp4`,
+  agentic_ai_c05: `${AGENTIC_TRAILER_DIR}/Claude Code is Better at n8n than I am_converted.mp4`,
+  agentic_ai_c06: `${AGENTIC_TRAILER_DIR}/Claude Code just changed Memory Forever (Tutorial)_converted.mp4`,
+  agentic_ai_c07: `${AGENTIC_TRAILER_DIR}/10 Insane Claude Cowork Automations Nobody Is Talking About-_converted.mp4`,
+  agentic_ai_c08: `${AGENTIC_TRAILER_DIR}/Scrap Any Website with N8N_converted.mp4`,
+  agentic_ai_c09: `${AGENTIC_TRAILER_DIR}/Set up Google Credentials in n8n in 5 minutes (2025)_converted.mp4`,
+  agentic_ai_c10: `${AGENTIC_TRAILER_DIR}/Google Antigravity FULL COURSE 2 HOURS_converted.mp4`,
+  agentic_ai_c11: `${AGENTIC_TRAILER_DIR}/n8n Tutorial 37 Tips and Tricks (n8n Mastercl_converted.mp4`,
+  agentic_ai_c12: `${AGENTIC_TRAILER_DIR}/CLAUDE CODE ADVANCED COURSE — 3 HOURS_converted.mp4`,
+  agentic_ai_c13: `${AGENTIC_TRAILER_DIR}/CLAUDE CODE FULL COURSE 4 HOURS Build & Sell (2026)_converted.mp4`,
+  agentic_ai_c14: `${AGENTIC_TRAILER_DIR}/4 Claude Code Hacks_converted.mp4`,
+  agentic_ai_c15: `${AGENTIC_TRAILER_DIR}/12 Ways to Fix Context in Claude Code_converted.mp4`,
+  agentic_ai_c16: `${AGENTIC_TRAILER_DIR}/27 Claude Code TIPS_converted.mp4`,
+  agentic_ai_c17: `${AGENTIC_TRAILER_DIR}/Automated Faceless (n8n)_converted.mp4`,
+  agentic_ai_c18: `${AGENTIC_TRAILER_DIR}/Claude Cowork just changed Marketing Forever_converted.mp4`,
+  agentic_ai_c19: `${AGENTIC_TRAILER_DIR}/From Zero to RAG Agent_converted.mp4`,
+  agentic_ai_c20: `${AGENTIC_TRAILER_DIR}/Insane Youtube Automation!_converted.mp4`,
+  agentic_ai_c21: `${AGENTIC_TRAILER_DIR}/n8n Blogging Automation_ Generate SEO Blogs in Minutes_converted.mp4`,
+  agentic_ai_c22: `${AGENTIC_TRAILER_DIR}/n8n Tutorial Build ANYTHING with MCP Servers in n8n (Beginner to Pro)_converted.mp4`,
+  agentic_ai_c23: `${AGENTIC_TRAILER_DIR}/Never label gmail emails again_converted.mp4`,
+  agentic_ai_c24: `${AGENTIC_TRAILER_DIR}/Stop Learning n8n in 2026.._converted.mp4`,
+  agentic_ai_c25: `${AGENTIC_TRAILER_DIR}/VIBE CODING FULL COURSE_ Gemini 3_converted.mp4`,
+  agentic_ai_c26: `${AGENTIC_TRAILER_DIR}/Agentic WorkFlow For Buisnesses-2_converted.mp4`,
+
+  // ——— AI Content Automation ———
   ai_content_c01: `${AI_CONTENT_TRAILER_DIR}/Beginners Guide to Faceless YouTube in 2026 (3 hours)_converted.mp4`,
   ai_content_c02: `${AI_CONTENT_TRAILER_DIR}/New YouTube Policy ENDS Those Faceless YouTube Channels_converted.mp4`,
   ai_content_c03: `${AI_CONTENT_TRAILER_DIR}/How to Start YouTube Automation in 2026 (Step By Step) NO FACE _ FREE COURSE_converted.mp4`,
@@ -32,6 +66,38 @@ const MODULE_DEMO_OBJECT_KEYS: Record<string, string> = {
   ai_content_c27: `${AI_CONTENT_TRAILER_DIR}/How I Make VIRAL Life Advice Videos Using Only FREE AI Tools (FULL COURSE)_converted.mp4`,
   ai_content_c28: `${AI_CONTENT_TRAILER_DIR}/Create Viral inspirational finance Videos with Fre_converted.mp4`,
   ai_content_c29: `${AI_CONTENT_TRAILER_DIR}/Clone ANY YouTube Channel With AI (NotebookLM Hack_converted.mp4`,
+
+  // ——— Trading ———
+  trading_scalpel_protocol: `${TRADING_TRAILER_DIR}/The Scalpel Protocol Architecting Wealth on the 1-Minute Chart_converted.mp4`,
+  trading_master_strategies: `${TRADING_TRAILER_DIR}/Starategies_converted.mp4`,
+  trading_master_setups: `${TRADING_TRAILER_DIR}/Setups_converted.mp4`,
+  trading_master_secrets: `${TRADING_TRAILER_DIR}/Secrets_converted.mp4`,
+
+  // ——— Business Models ———
+  "level1-model-01": `${BUSINESS_MODELS_TRAILER_DIR}/N8N AI Automation_converted.mp4`,
+  "level1-model-02": `${BUSINESS_MODELS_TRAILER_DIR}/Youtube AI Automation_converted.mp4`,
+  "level1-model-03": `${BUSINESS_MODELS_TRAILER_DIR}/App Building using Flutter_converted.mp4`,
+  "level1-model-04": `${BUSINESS_MODELS_TRAILER_DIR}/Build a real react app_converted.mp4`,
+  "level1-model-05": `${BUSINESS_MODELS_TRAILER_DIR}/Amazon KDP_converted.mp4`,
+  "level1-model-06": `${BUSINESS_MODELS_TRAILER_DIR}/Building Games Using Unreal Engine_converted.mp4`,
+  "level1-model-07": `${BUSINESS_MODELS_TRAILER_DIR}/Framer Crash Course_converted.mp4`,
+  "level1-model-08": `${BUSINESS_MODELS_TRAILER_DIR}/Canva for Begineers_converted.mp4`,
+  "level1-model-09": `${BUSINESS_MODELS_TRAILER_DIR}/Print On Demand_converted.mp4`,
+  "level1-model-10": `${BUSINESS_MODELS_TRAILER_DIR}/Python Full Course_converted.mp4`,
+  "level1-model-11": `${BUSINESS_MODELS_TRAILER_DIR}/WordPress Blog_converted.mp4`,
+
+  // ——— Business Behaviour Psychology ———
+  "level1-psych-01": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/5.2 - 9 to 5 Exit_converted.mp4`,
+  "level1-psych-02": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/0 to 1M/index.m3u8`,
+  "level1-psych-03": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.4 - Hustle Hard_converted.mp4`,
+  "level1-psych-04": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/6.1 Mastering Consistency_converted.mp4`,
+  "level1-psych-05": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/3.2 - Secret to Transformation_converted.mp4`,
+  "level1-psych-06": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.1 - Compound effect_converted.mp4`,
+  "level1-psych-07": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Micro Business protocol_converted.mp4`,
+  "level1-psych-08": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.1 Mastering Risk_converted.mp4`,
+  "level1-psych-09": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/03  - Businesswar fare_converted.mp4`,
+  "level1-psych-10": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Business Rules_converted.mp4`,
+  "level1-psych-11": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Money Philosophy_converted.mp4`,
 };
 
 export function publicDemoObjectUrl(objectKey: string): string {

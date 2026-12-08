@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { AI_CONTENT_PACK as pack } from "@/data/aiContentAutomation";
-import {
-  STORY_BENEFIT_PILLS,
-  STORY_CREDIBILITY,
-  STORY_LEFT_GUARANTEE_TILES,
-  STORY_REASSURANCE,
-  STORY_SOCIAL_PROOF,
-  STORY_TRUST_CARDS,
-} from "@/data/aiContentStory";
-import { NEON_TONES, type NeonTone } from "@/content/syndicateEmailArchive";
+import { STORY_LEFT_GUARANTEE_TILES } from "@/data/aiContentStory";
+import { storyForPack } from "@/data/packs";
+import type { LandingPack } from "@/data/packTypes";
+import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { TRUSTED_OPERATORS } from "@/data/trustedOperators";
 import { DetailsModal } from "@/components/DetailsModal";
+import { WhatYouGetStats } from "@/components/WhatYouGetStats";
 import { cn } from "@/lib/cn";
+import { heroImageSources } from "@/lib/heroImage";
 
 const DOT: Record<NeonTone, string> = {
   green: "#34d399",
@@ -24,12 +20,22 @@ const DOT: Record<NeonTone, string> = {
   white: "#ffffff",
 };
 
+const TITLE_NEON = ["neon-word-cyan", "neon-word-pink", "neon-word-gold", "neon-word-green"] as const;
+
+/** Empty slots for founder audit clips — set `src` when videos are ready. */
+const FOUNDER_AUDIT_CLIP_SLOTS = Array.from({ length: 10 }, (_, i) => ({
+  id: `founder-audit-clip-${i + 1}`,
+  n: i + 1,
+  src: null as string | null,
+}));
+
 /**
  * Sticky PDP hero:
  * - Left: slow parallax image → black neon content blocks
  * - Right: purchase stack (long email story lives in syndicateEmailArchive)
  */
-export function StickyPackHero() {
+export function StickyPackHero({ pack }: { pack: LandingPack }) {
+  const story = storyForPack(pack);
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [plan, setPlan] = useState<"full" | "modules">("full");
@@ -68,18 +74,19 @@ export function StickyPackHero() {
   // Whole 2×2 grid rises together — longer scroll span = slower in/out.
   const gridT = clamp01((progress - 0.06) / 0.62);
   const imageOpacity = 1 - gridT * 0.72;
+  const hero = heroImageSources(pack.heroImage);
 
   return (
     <>
       <section
         ref={sectionRef}
-        className="relative z-10 mx-auto w-[70vw] pt-4 lg:pt-6"
+        className="landing-shell relative z-10 pt-4 lg:pt-6"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start lg:gap-0">
-          {/* LEFT — half of 70vw (= 35vw) */}
+        <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2 lg:items-start lg:gap-0">
+          {/* LEFT — image + guarantee tiles; sticky split only from lg */}
           <div className="relative min-w-0 lg:sticky lg:top-[7.5rem] lg:h-[calc(100dvh-9.5rem)] lg:self-start">
             <div
-              className="relative h-[min(78vw,26rem)] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black sm:h-[30rem] lg:h-full lg:rounded-r-none will-change-transform"
+              className="hero-stage relative aspect-[4/5] max-h-[min(72dvh,34rem)] overflow-hidden rounded-[1.25rem] border border-white/10 bg-black will-change-transform sm:rounded-[1.5rem] md:max-h-[min(70dvh,38rem)] lg:aspect-auto lg:h-full lg:max-h-none lg:rounded-r-none"
               style={{ transform: `translate3d(0, ${leftDrift}px, 0)` }}
             >
               <div
@@ -89,107 +96,97 @@ export function StickyPackHero() {
                   opacity: imageOpacity,
                 }}
               >
-                <img
-                  src={pack.heroImage}
-                  alt=""
-                  aria-hidden
-                  className="h-full w-full object-cover object-center"
-                />
+                <picture>
+                  {hero.avifSrcSet ? (
+                    <source type="image/avif" srcSet={hero.avifSrcSet} sizes={hero.sizes} />
+                  ) : null}
+                  {hero.webpSrcSet ? (
+                    <source type="image/webp" srcSet={hero.webpSrcSet} sizes={hero.sizes} />
+                  ) : (
+                    <source type="image/webp" srcSet={hero.webp} />
+                  )}
+                  <img
+                    src={hero.jpg}
+                    alt=""
+                    aria-hidden
+                    width={571}
+                    height={1024}
+                    fetchPriority="high"
+                    decoding="async"
+                    sizes={hero.sizes}
+                    className="h-full w-full object-cover object-center"
+                  />
+                </picture>
               </div>
 
-              {/* 2×2 tiles — stats + guarantee icons; entire grid flies in together */}
+              {/* 2×2 tiles — Bulletproof Guarantee + 3 promise cards */}
               <div
-                className="absolute inset-0 z-10 grid grid-cols-2 grid-rows-2 gap-3 overflow-hidden p-3 will-change-transform sm:gap-3.5 sm:p-4"
+                className="absolute inset-0 z-10 grid grid-cols-2 grid-rows-2 gap-2 overflow-hidden p-2 will-change-transform sm:gap-3 sm:p-3 md:gap-3.5 md:p-4"
                 style={{
                   opacity: gridT,
                   transform: `translate3d(0, ${(1 - gridT) * 110}%, 0)`,
                   pointerEvents: gridT < 0.08 ? "none" : "auto",
                 }}
               >
-                {/* Square 1 — price, videos, projects, training */}
-                <article className="neon-pill neon-pill--gold !mb-0 flex min-h-0 flex-col justify-center overflow-hidden !rounded-2xl !bg-black p-2.5 sm:p-3.5">
-                  <p
-                    className="font-mono text-[11px] font-bold tracking-[0.2em] text-[#f5c814] uppercase sm:text-[12px]"
-                    style={{ textShadow: "0 0 10px rgba(245,200,20,0.65)" }}
+                {/* Square 1 — BULLETPROOF GUARANTEE */}
+                <article className="neon-pill neon-pill--gold neon-pill--dark-neon !mb-0 flex min-h-0 flex-col items-center justify-center overflow-hidden !rounded-xl !bg-black p-2 text-center sm:!rounded-2xl sm:p-3 md:p-4">
+                  <h2
+                    className="hero-guarantee-title font-thryon flex flex-col gap-0.5 uppercase leading-[0.92] tracking-[0.02em]"
+                    style={{
+                      color: DOT.gold,
+                      textShadow: `0 0 12px ${DOT.gold}, 0 0 28px ${DOT.gold}66`,
+                    }}
                   >
-                    Vault stats
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-2.5">
-                    {[
-                      { value: pack.displayPrice, label: "Price", tone: "gold" as const },
-                      {
-                        value: pack.stats[0]?.value ?? "29",
-                        label: pack.stats[0]?.unit ?? "Videos",
-                        tone: "green" as const,
-                      },
-                      {
-                        value: pack.stats[1]?.value ?? "28",
-                        label: pack.stats[1]?.unit ?? "Projects",
-                        tone: "pink" as const,
-                      },
-                      {
-                        value: pack.stats[2]?.value ?? "13",
-                        label: pack.stats[2]?.unit ?? "Hrs",
-                        tone: "blue" as const,
-                      },
-                    ].map((stat) => (
-                      <div
-                        key={stat.label}
-                        className={cn(
-                          "rounded-lg border bg-black/80 px-1.5 py-2 text-center sm:px-2 sm:py-2.5",
-                          "neon-pill neon-pill--" + stat.tone,
-                          "!mb-0 !rounded-lg !p-1.5 sm:!p-2",
-                        )}
-                      >
-                        <p
-                          className="font-thryon text-[clamp(1.35rem,3.2vw,1.85rem)] leading-none"
-                          style={{
-                            color: DOT[stat.tone],
-                            textShadow: `0 0 12px ${DOT[stat.tone]}, 0 0 24px ${DOT[stat.tone]}88`,
-                          }}
-                        >
-                          {stat.value}
-                        </p>
-                        <p
-                          className="mt-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase sm:text-[11px]"
-                          style={{ color: DOT[stat.tone] }}
-                        >
-                          {stat.label}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                    <span>Bulletproof</span>
+                    <span>Guarantee</span>
+                  </h2>
                 </article>
 
-                {/* Squares 2–4 — Founder audit / refund / no hidden cost */}
+                {/* Squares 2–4 — Free Audit / 48hr Refund / No Hidden… */}
                 {STORY_LEFT_GUARANTEE_TILES.map((tile, i) => {
-                  const tone = NEON_TONES[(i + 1) % NEON_TONES.length];
+                  const tone = (["pink", "blue", "orange"] as const)[i] ?? "pink";
                   return (
                     <article
                       key={tile.id}
                       className={cn(
                         "neon-pill neon-pill--" + tone,
-                        "!mb-0 flex min-h-0 flex-col items-center justify-center overflow-hidden !rounded-2xl !bg-black p-2.5 text-center sm:p-3.5",
+                        "neon-pill--dark-neon",
+                        "!mb-0 flex min-h-0 flex-col items-center justify-center overflow-hidden !rounded-xl !bg-black p-1.5 text-center sm:!rounded-2xl sm:p-2.5 md:p-3.5",
                       )}
                     >
                       <img
                         src={tile.icon}
                         alt=""
                         aria-hidden
-                        className="h-14 w-14 object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.35)] sm:h-16 sm:w-16"
+                        width={82}
+                        height={82}
+                        className="hero-guarantee-icon object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.35)]"
+                        decoding="async"
+                        loading="lazy"
                       />
-                      <h3
-                        className="mt-2.5 font-thryon text-[clamp(1.05rem,2.3vw,1.35rem)] leading-tight tracking-tight"
-                        style={{
-                          color: DOT[tone],
-                          textShadow: `0 0 10px ${DOT[tone]}, 0 0 22px ${DOT[tone]}66`,
-                        }}
-                      >
-                        {tile.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-4 font-body text-[12px] leading-snug text-[#edf7f2]/92 sm:text-[13px]">
-                        {tile.body}
-                      </p>
+                      <div className="mt-1.5 flex flex-col gap-0.5 sm:mt-2 md:mt-2.5">
+                        {tile.lines.map((line) =>
+                          line.emphasis === "primary" ? (
+                            <p
+                              key={line.text}
+                              className="hero-guarantee-primary font-thryon leading-tight tracking-tight"
+                              style={{
+                                color: DOT[tone],
+                                textShadow: `0 0 10px ${DOT[tone]}, 0 0 22px ${DOT[tone]}66`,
+                              }}
+                            >
+                              {line.text}
+                            </p>
+                          ) : (
+                            <p
+                              key={line.text}
+                              className="hero-guarantee-secondary font-mono leading-snug text-[#edf7f2]/92"
+                            >
+                              {line.text}
+                            </p>
+                          ),
+                        )}
+                      </div>
                     </article>
                   );
                 })}
@@ -197,56 +194,114 @@ export function StickyPackHero() {
             </div>
           </div>
 
-          {/* RIGHT — half of 70vw (= 35vw) */}
+          {/* RIGHT — purchase / story column */}
           <div className="flex min-w-0 flex-col gap-8 border-white/10 pb-12 lg:gap-10 lg:border-l lg:pb-20 lg:pl-8">
             <div>
               <div
                 id="proof"
-                className="flex scroll-mt-28 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.06em] text-[#c8d5cf]/85"
+                className="flex scroll-mt-28 flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[13px] tracking-[0.08em] text-[#c8d5cf]/90 sm:text-[15px] lg:text-[16px]"
               >
-                <span className="text-[#f5c814]">★★★★★</span>
+                <span className="text-[15px] text-[#f5c814] sm:text-[17px] lg:text-[18px]">★★★★★</span>
                 <span>
-                  {STORY_SOCIAL_PROOF.rating} {STORY_SOCIAL_PROOF.reviewsLabel}
+                  {story.socialProof.rating} {story.socialProof.reviewsLabel}
                 </span>
-                <span className="text-white/25">|</span>
-                <span>{STORY_SOCIAL_PROOF.servingsLabel}</span>
+                <span className="text-white/50" aria-hidden>
+                  |
+                </span>
+                <span>{story.socialProof.servingsLabel}</span>
               </div>
 
-              <div className="neon-pill neon-pill--gold mt-5 !mb-0 text-center">
-                <p className="font-mono text-[10px] font-black tracking-[0.18em] text-[#f5c814] uppercase">
-                  {STORY_CREDIBILITY.eyebrow}
-                </p>
-                <p className="mt-1.5 font-body text-xs leading-relaxed text-[#c8d5cf]">
-                  {STORY_CREDIBILITY.line}
-                </p>
-              </div>
-
-              <p className="mt-6 font-mono text-[10px] font-bold tracking-[0.2em] text-emerald-300/90 uppercase">
+              <p className="mt-5 font-mono text-[12px] font-bold tracking-[0.22em] text-emerald-300 uppercase sm:text-[14px] lg:text-[15px]">
                 Full pack · Elite offer
               </p>
-              <h1 className="mt-2 flex flex-col gap-1.5 text-[clamp(2rem,5vw,3.1rem)] leading-[0.95] tracking-tight">
-                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-thryon neon-word-cyan uppercase">AI</span>
-                  <span className="font-thryon neon-word-pink uppercase">Content</span>
-                </span>
-                <span className="font-thryon neon-word-gold uppercase">Automation</span>
-              </h1>
-              <p className="mt-4 font-body text-base leading-relaxed text-[#c8d5cf]">{pack.teaser}</p>
-
-              <ul className="mt-6 flex flex-col gap-2">
-                {STORY_BENEFIT_PILLS.map((item, i) => {
-                  const tone = NEON_TONES[i % NEON_TONES.length];
-                  return (
-                    <li key={item} className={cn("neon-pill neon-pill--" + tone, "!mb-0 flex items-start gap-2.5")}>
+              <h1 className="mt-2 flex flex-col gap-1.5 text-[clamp(1.75rem,1.2rem+2.8vw,3.1rem)] leading-[0.95] tracking-tight">
+                {pack.titleLines.length <= 2 ? (
+                  <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {pack.titleLines.map((line, i) => (
                       <span
-                        className="neon-pill__dot mt-1.5"
-                        style={{ background: DOT[tone], color: DOT[tone] }}
-                      />
-                      <span className="font-body text-[13px] text-[#edf7f2]/95">{item}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+                        key={line}
+                        className={cn("font-thryon uppercase", TITLE_NEON[i % TITLE_NEON.length])}
+                      >
+                        {line}
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  <>
+                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      {pack.titleLines.slice(0, -1).map((line, i) => (
+                        <span
+                          key={line}
+                          className={cn("font-thryon uppercase", TITLE_NEON[i % TITLE_NEON.length])}
+                        >
+                          {line}
+                        </span>
+                      ))}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-thryon uppercase",
+                        TITLE_NEON[(pack.titleLines.length - 1) % TITLE_NEON.length],
+                      )}
+                    >
+                      {pack.titleLines[pack.titleLines.length - 1]}
+                    </span>
+                  </>
+                )}
+              </h1>
+
+              <WhatYouGetStats
+                stats={pack.stats}
+                plusContent={
+                  pack.plan === "bundle" ? (
+                    <div className="flex w-full flex-col items-center justify-center px-2 py-2.5 text-center sm:px-3 sm:py-3">
+                      <div className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]">
+                        53
+                      </div>
+                      <div className="mt-0.5 font-mono text-[clamp(9px,2.2vw,11px)] font-extrabold uppercase leading-none tracking-[0.08em] text-sky-400">
+                        Videos
+                      </div>
+                      <div className="mt-1 max-w-[14rem] font-mono text-[clamp(9px,2.2vw,11px)] font-medium leading-tight text-white/90">
+                        Technical Trading Pack
+                      </div>
+                      <div className="mt-0.5 max-w-[14rem] font-mono text-[clamp(8px,2vw,10px)] font-medium leading-snug text-white/65">
+                        Learn 23 Advanced Trading Strategies
+                      </div>
+                    </div>
+                  ) : undefined
+                }
+              />
+
+              <p className="mt-4 font-mono text-base leading-relaxed text-[#c8d5cf]">{pack.teaser}</p>
+
+              <div className="mx-auto mt-6 w-full max-w-xl">
+                <div className="rounded-2xl border border-white/15 bg-black/70 px-4 py-4 sm:px-6 sm:py-5">
+                  <p className="text-center font-mono text-[10px] font-bold tracking-[0.18em] text-white/65 uppercase">
+                    As featured in
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
+                    {PRESS_FEATURED_LOGOS.map((logo) => (
+                      <a
+                        key={logo.alt}
+                        href={logo.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="opacity-80 transition hover:opacity-100"
+                      >
+                        <img
+                          src={logo.src}
+                          alt={logo.alt}
+                          width={logo.width}
+                          height={logo.height}
+                          className="h-10 w-auto object-contain sm:h-12"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Purchase — premium neon PDP (IM8-style layout) */}
@@ -290,7 +345,7 @@ export function StickyPackHero() {
                       </span>
                     </div>
                     <div className="mt-3 flex flex-wrap items-end gap-2">
-                      <span className="font-mono text-sm text-white/40 line-through">{pack.comparePrice}</span>
+                      <span className="font-mono text-sm text-white/60 line-through">{pack.comparePrice}</span>
                       <span className="font-thryon text-3xl leading-none text-[#f5c814] sm:text-4xl">
                         {pack.displayPrice}
                       </span>
@@ -355,10 +410,34 @@ export function StickyPackHero() {
                   <p className="font-body text-sm font-semibold text-white">One-time module</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono text-xs text-white/40 line-through">{pack.moduleCompare}</p>
+                  <p className="font-mono text-xs text-white/60 line-through">{pack.moduleCompare}</p>
                   <p className="font-thryon text-xl leading-none text-white">{pack.modulePrice}</p>
                 </div>
               </button>
+
+              <div className="rounded-2xl border border-white/15 bg-black/70 px-3 py-3.5 sm:px-4 sm:py-4">
+                <p className="text-center font-mono text-[10px] font-bold tracking-[0.22em] text-white/65 uppercase">
+                  Trusted by
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {TRUSTED_OPERATORS.map((person) => (
+                    <div
+                      key={person.src}
+                      className="h-[52px] w-[52px] overflow-hidden rounded-full border border-emerald-300/35 bg-black shadow-[0_0_14px_rgba(52,211,153,0.2)] ring-2 ring-black sm:h-[58px] sm:w-[58px]"
+                    >
+                      <img
+                        src={person.src}
+                        alt={person.alt}
+                        width={128}
+                        height={128}
+                        className="h-full w-full object-cover object-center"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <a
                 href={plan === "full" ? pack.checkoutUrl : "#modules"}
@@ -375,97 +454,48 @@ export function StickyPackHero() {
               >
                 {pack.detailsLabel}
               </button>
-              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-[10px] tracking-[0.1em] text-[#c8d5cf]/65 uppercase">
-                {STORY_REASSURANCE.map((item) => (
-                  <span key={item}>✓ {item}</span>
-                ))}
-              </div>
-            </div>
 
-            {/* Trusted by — operator portraits */}
-            <div>
-              <p className="text-center font-mono text-[10px] font-bold tracking-[0.22em] text-white/50 uppercase">
-                Trusted by
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                {TRUSTED_OPERATORS.map((person) => (
-                  <div
-                    key={person.src}
-                    className="h-[68px] w-[68px] overflow-hidden rounded-full border border-emerald-300/35 bg-black shadow-[0_0_16px_rgba(52,211,153,0.2)] ring-2 ring-black sm:h-[76px] sm:w-[76px]"
-                  >
-                    <img
-                      src={person.src}
-                      alt={person.alt}
-                      className="h-full w-full object-cover object-center"
-                      loading="lazy"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* As featured in — Forbes / GQ / LLM (replaces lab-verified row) */}
-            <div className="rounded-2xl border border-white/15 bg-black/70 px-4 py-4 shadow-[0_0_28px_rgba(0,0,0,0.45)]">
-              <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-white/55 uppercase">
-                As featured in
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-5 sm:gap-7">
-                  {PRESS_FEATURED_LOGOS.map((logo) => (
-                    <a
-                      key={logo.alt}
-                      href={logo.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="opacity-80 transition hover:opacity-100"
+              <div className="pt-2">
+                <h2 className="font-thryon text-center text-[clamp(1.05rem,2.4vw,1.35rem)] tracking-tight text-white">
+                  1 on 1 Audit Clips with Founder
+                </h2>
+                <div
+                  className="mt-4 -mx-1 flex gap-3 overflow-x-auto px-1 pb-2 scroll-smooth snap-x snap-mandatory [scrollbar-width:thin]"
+                  role="list"
+                  aria-label="1 on 1 audit clips with founder"
+                >
+                  {FOUNDER_AUDIT_CLIP_SLOTS.map((slot) => (
+                    <div
+                      key={slot.id}
+                      role="listitem"
+                      className="snap-start shrink-0 w-[9.5rem] sm:w-[10.5rem]"
                     >
-                      <img src={logo.src} alt={logo.alt} className="h-6 w-auto object-contain sm:h-7" />
-                    </a>
+                      <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/15 bg-black/80">
+                        {slot.src ? (
+                          <video
+                            src={slot.src}
+                            className="h-full w-full object-cover"
+                            controls
+                            playsInline
+                            preload="metadata"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white/70">
+                              ▶
+                            </span>
+                            <span className="font-mono text-[10px] tracking-[0.12em] text-white/65 uppercase">
+                              Clip {slot.n}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </div>
-                <a
-                  href={PRESS_FEATURED_LOGOS[0]?.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-[10px] font-bold tracking-[0.12em] text-emerald-300/90 uppercase transition hover:text-emerald-200"
-                >
-                  See the feature →
-                </a>
               </div>
             </div>
 
-            {/* Trust cards */}
-            <div className="space-y-2.5">
-              {STORY_TRUST_CARDS.map((card, i) => {
-                const tone = NEON_TONES[(i + 2) % NEON_TONES.length];
-                return (
-                  <div key={card.title} className={cn("neon-pill neon-pill--" + tone, "!mb-0")}>
-                    <p className="font-body text-sm font-semibold text-white">{card.title}</p>
-                    <p className="mt-1 font-body text-[13px] leading-relaxed text-[#c8d5cf]/88">
-                      {card.body}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Closing CTA — long email story kept in syndicateEmailArchive */}
-            <section className="neon-pill neon-pill--gold !mb-0">
-              <h2 className="font-thryon text-2xl tracking-tight text-white">
-                One checkout. Lifetime access.
-              </h2>
-              <p className="mt-3 font-body text-sm leading-relaxed text-[#c8d5cf]/90">
-                {pack.detailDescription}
-              </p>
-              <a
-                href={pack.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex rounded-xl border border-emerald-300/80 bg-emerald-400 px-6 py-3 font-body text-sm font-bold tracking-wide text-[#041208] uppercase transition hover:bg-emerald-300"
-              >
-                Unlock Full Pack · {pack.displayPrice}
-              </a>
-            </section>
           </div>
         </div>
       </section>

@@ -73,28 +73,36 @@ export const STORY_TRUST_CARDS = [
 ] as const;
 
 /**
- * 2×2 sticky-left tiles.
- * Tile 1 = vault stats (price / videos / projects / training).
- * Tiles 2–4 = guarantee icons + copy.
+ * 2×2 sticky-left tiles (tiles 2–4).
+ * Tile 1 = “BULLETPROOF GUARANTEE” headline — rendered in StickyPackHero.
+ * Copy / hierarchy matches Syn Guarantee banner (no yellow fill — neon black cards).
  */
 export const STORY_LEFT_GUARANTEE_TILES = [
   {
     id: "founder-audit",
-    icon: "/assets/icons/founder-audit.png",
-    title: "Founder's Audit",
-    body: "A private call directly with our Founder to examine exactly what went wrong.",
+    icon: "/assets/icons/founder-audit.webp",
+    lines: [
+      { text: "Free Audit", emphasis: "primary" as const },
+      { text: "with our Founder", emphasis: "secondary" as const },
+      { text: "to find out what went wrong", emphasis: "secondary" as const },
+    ],
   },
   {
     id: "full-refund",
-    icon: "/assets/icons/full-refund.png",
-    title: "Full Refund or Replacement",
-    body: "A 100% refund processed within 48 hours, OR a free replacement program of your choice.",
+    icon: "/assets/icons/full-refund.webp",
+    lines: [
+      { text: "48 Hour Refund", emphasis: "primary" as const },
+      { text: "or Replacement", emphasis: "secondary" as const },
+    ],
   },
   {
     id: "no-hidden",
-    icon: "/assets/icons/no-hidden-cost.png",
-    title: "No Hidden Cost, No Hidden Obligations",
-    body: "No strings attached. What you unlock is what you own.",
+    icon: "/assets/icons/no-strings-handshake.webp",
+    lines: [
+      { text: "No Hidden Costs", emphasis: "primary" as const },
+      { text: "No Hidden Obligations", emphasis: "secondary" as const },
+      { text: "No Strings Attached", emphasis: "secondary" as const },
+    ],
   },
 ] as const;
 

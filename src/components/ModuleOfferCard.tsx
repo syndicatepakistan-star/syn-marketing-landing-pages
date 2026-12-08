@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
-import type { LandingModule } from "@/data/aiContentAutomation";
+import type { LandingModule } from "@/data/packTypes";
 import { DemoWatchButton } from "@/components/DemoWatchButton";
 import { DetailsModal } from "@/components/DetailsModal";
 import { hasDemo } from "@/data/demoLinks";
@@ -10,176 +10,228 @@ type Props = {
   index: number;
 };
 
-const NEON_TONES = [
+/** Matches Frontend-Dashboard `VAULT_SUB_COURSE_NEON_ACCENTS` + PlanOfferCard themes. */
+const MODULE_THEMES = [
   {
-    key: "green",
-    border: "border-emerald-300/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(74,222,128,0.45),0_0_48px_rgba(52,211,153,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(74,222,128,0.7),0_0_72px_rgba(52,211,153,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.4)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-emerald-300/55 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.28)]",
-    price: "border-emerald-300/55 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.4)]",
-    panel: "border-emerald-300/45 bg-emerald-950/30",
+    key: "amber",
+    border: "rgba(251,191,36,0.85)",
+    glow: "rgba(245,158,11,0.55)",
+    panelBorder: "border-amber-300/35",
+    panelBg: "bg-amber-950/28",
+    badge: "border-amber-300/50 bg-[#1a1204]/95 text-amber-100 shadow-[0_0_16px_rgba(245,158,11,0.28)]",
+    price: "border-amber-300/50 bg-[#1a1204]/95 text-amber-100 shadow-[0_0_16px_rgba(245,158,11,0.28)]",
     unlock:
-      "border-emerald-300/90 bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.45)] hover:shadow-[0_0_28px_rgba(52,211,153,0.7)]",
+      "border-[#caa724]/90 bg-[linear-gradient(135deg,rgba(202,167,36,0.28),rgba(98,73,11,0.98))] text-[#ffe9a3] shadow-[0_0_20px_rgba(202,167,36,0.6),inset_0_0_0_1px_rgba(202,167,36,0.35)] hover:shadow-[0_0_30px_rgba(202,167,36,0.9),0_0_52px_rgba(202,167,36,0.5),inset_0_0_0_1px_rgba(202,167,36,0.55)]",
   },
   {
     key: "pink",
-    border: "border-pink-400/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(244,114,182,0.45),0_0_48px_rgba(236,72,153,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(244,114,182,0.7),0_0_72px_rgba(236,72,153,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(236,72,153,0.4)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-pink-400/55 text-pink-100 shadow-[0_0_16px_rgba(236,72,153,0.28)]",
-    price: "border-pink-400/55 text-pink-100 shadow-[0_0_16px_rgba(236,72,153,0.4)]",
-    panel: "border-pink-400/45 bg-pink-950/30",
+    border: "rgba(244,114,182,0.85)",
+    glow: "rgba(236,72,153,0.55)",
+    panelBorder: "border-fuchsia-300/40",
+    panelBg: "bg-fuchsia-950/30",
+    badge: "border-fuchsia-300/55 bg-[#180818]/95 text-fuchsia-100 shadow-[0_0_22px_rgba(236,72,153,0.45)]",
+    price: "border-fuchsia-300/55 bg-[#180818]/95 text-fuchsia-100 shadow-[0_0_22px_rgba(236,72,153,0.45)]",
     unlock:
-      "border-pink-400/90 bg-[linear-gradient(135deg,rgba(236,72,153,0.32),rgba(76,5,50,0.98))] text-pink-100 shadow-[0_0_18px_rgba(236,72,153,0.45)] hover:shadow-[0_0_28px_rgba(236,72,153,0.7)]",
+      "border-fuchsia-300/90 bg-[linear-gradient(135deg,rgba(236,72,153,0.32),rgba(76,5,50,0.98))] text-pink-100 shadow-[0_0_24px_rgba(236,72,153,0.65),0_0_48px_rgba(217,70,239,0.35),inset_0_0_0_1px_rgba(244,114,182,0.45)] hover:shadow-[0_0_36px_rgba(236,72,153,0.85),0_0_72px_rgba(217,70,239,0.55),inset_0_0_0_1px_rgba(244,114,182,0.65)]",
   },
   {
-    key: "blue",
-    border: "border-sky-400/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(96,165,250,0.45),0_0_48px_rgba(59,130,246,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(96,165,250,0.7),0_0_72px_rgba(59,130,246,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.4)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-sky-400/55 text-sky-100 shadow-[0_0_16px_rgba(59,130,246,0.28)]",
-    price: "border-sky-400/55 text-sky-100 shadow-[0_0_16px_rgba(59,130,246,0.4)]",
-    panel: "border-sky-400/45 bg-sky-950/30",
+    key: "green",
+    border: "rgba(74,222,128,0.85)",
+    glow: "rgba(52,211,153,0.55)",
+    panelBorder: "border-emerald-300/40",
+    panelBg: "bg-emerald-950/30",
+    badge: "border-emerald-300/55 bg-[#041208]/95 text-emerald-100 shadow-[0_0_22px_rgba(52,211,153,0.45)]",
+    price: "border-emerald-300/55 bg-[#041208]/95 text-emerald-100 shadow-[0_0_22px_rgba(52,211,153,0.45)]",
     unlock:
-      "border-sky-400/90 bg-[linear-gradient(135deg,rgba(59,130,246,0.32),rgba(8,28,62,0.98))] text-sky-100 shadow-[0_0_18px_rgba(59,130,246,0.45)] hover:shadow-[0_0_28px_rgba(59,130,246,0.7)]",
+      "border-emerald-300/90 bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.65),0_0_48px_rgba(16,185,129,0.35),inset_0_0_0_1px_rgba(74,222,128,0.45)] hover:shadow-[0_0_36px_rgba(52,211,153,0.85),0_0_72px_rgba(16,185,129,0.55),inset_0_0_0_1px_rgba(74,222,128,0.65)]",
   },
   {
     key: "purple",
-    border: "border-violet-400/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(192,132,252,0.45),0_0_48px_rgba(168,85,247,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(192,132,252,0.7),0_0_72px_rgba(168,85,247,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.4)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-violet-400/55 text-violet-100 shadow-[0_0_16px_rgba(168,85,247,0.28)]",
-    price: "border-violet-400/55 text-violet-100 shadow-[0_0_16px_rgba(168,85,247,0.4)]",
-    panel: "border-violet-400/45 bg-violet-950/30",
+    border: "rgba(192,132,252,0.85)",
+    glow: "rgba(168,85,247,0.55)",
+    panelBorder: "border-violet-300/40",
+    panelBg: "bg-violet-950/30",
+    badge: "border-violet-300/55 bg-[#120818]/95 text-violet-100 shadow-[0_0_22px_rgba(168,85,247,0.45)]",
+    price: "border-violet-300/55 bg-[#120818]/95 text-violet-100 shadow-[0_0_22px_rgba(168,85,247,0.45)]",
     unlock:
-      "border-violet-400/90 bg-[linear-gradient(135deg,rgba(168,85,247,0.32),rgba(46,8,62,0.98))] text-violet-100 shadow-[0_0_18px_rgba(168,85,247,0.45)] hover:shadow-[0_0_28px_rgba(168,85,247,0.7)]",
+      "border-violet-300/90 bg-[linear-gradient(135deg,rgba(168,85,247,0.32),rgba(46,8,62,0.98))] text-violet-100 shadow-[0_0_24px_rgba(168,85,247,0.65),0_0_48px_rgba(139,92,246,0.35),inset_0_0_0_1px_rgba(192,132,252,0.45)] hover:shadow-[0_0_36px_rgba(168,85,247,0.85),0_0_72px_rgba(139,92,246,0.55),inset_0_0_0_1px_rgba(192,132,252,0.65)]",
+  },
+  {
+    key: "cyan",
+    border: "rgba(103,232,249,0.85)",
+    glow: "rgba(34,211,238,0.55)",
+    panelBorder: "border-cyan-300/35",
+    panelBg: "bg-cyan-950/28",
+    badge: "border-cyan-300/50 bg-[#031018]/95 text-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.28)]",
+    price: "border-cyan-300/50 bg-[#031018]/95 text-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.28)]",
+    unlock:
+      "border-cyan-300/85 bg-[linear-gradient(135deg,rgba(34,211,238,0.22),rgba(6,26,42,0.98))] text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.45),inset_0_0_0_1px_rgba(103,232,249,0.35)] hover:shadow-[0_0_30px_rgba(34,211,238,0.65),0_0_52px_rgba(14,165,233,0.35),inset_0_0_0_1px_rgba(103,232,249,0.5)]",
+  },
+  {
+    key: "red",
+    border: "rgba(248,113,113,0.85)",
+    glow: "rgba(239,68,68,0.55)",
+    panelBorder: "border-red-400/40",
+    panelBg: "bg-red-950/30",
+    badge: "border-red-400/55 bg-[#180808]/95 text-red-100 shadow-[0_0_22px_rgba(239,68,68,0.45)]",
+    price: "border-red-400/55 bg-[#180808]/95 text-red-100 shadow-[0_0_22px_rgba(239,68,68,0.45)]",
+    unlock:
+      "border-red-400/90 bg-[linear-gradient(135deg,rgba(239,68,68,0.32),rgba(62,8,8,0.98))] text-red-100 shadow-[0_0_24px_rgba(239,68,68,0.65),inset_0_0_0_1px_rgba(248,113,113,0.45)] hover:shadow-[0_0_36px_rgba(239,68,68,0.85),inset_0_0_0_1px_rgba(248,113,113,0.65)]",
   },
   {
     key: "orange",
-    border: "border-orange-400/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(251,146,60,0.45),0_0_48px_rgba(249,115,22,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(251,146,60,0.7),0_0_72px_rgba(249,115,22,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.4)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-orange-400/55 text-orange-100 shadow-[0_0_16px_rgba(249,115,22,0.28)]",
-    price: "border-orange-400/55 text-orange-100 shadow-[0_0_16px_rgba(249,115,22,0.4)]",
-    panel: "border-orange-400/45 bg-orange-950/30",
+    border: "rgba(251,146,60,0.85)",
+    glow: "rgba(249,115,22,0.55)",
+    panelBorder: "border-orange-400/40",
+    panelBg: "bg-orange-950/28",
+    badge: "border-orange-400/55 bg-[#180e04]/95 text-orange-100 shadow-[0_0_22px_rgba(249,115,22,0.45)]",
+    price: "border-orange-400/55 bg-[#180e04]/95 text-orange-100 shadow-[0_0_22px_rgba(249,115,22,0.45)]",
     unlock:
-      "border-orange-400/90 bg-[linear-gradient(135deg,rgba(249,115,22,0.32),rgba(62,28,8,0.98))] text-orange-100 shadow-[0_0_18px_rgba(249,115,22,0.45)] hover:shadow-[0_0_28px_rgba(249,115,22,0.7)]",
+      "border-orange-400/90 bg-[linear-gradient(135deg,rgba(249,115,22,0.32),rgba(62,28,8,0.98))] text-orange-100 shadow-[0_0_24px_rgba(249,115,22,0.65),inset_0_0_0_1px_rgba(251,146,60,0.45)] hover:shadow-[0_0_36px_rgba(249,115,22,0.85),inset_0_0_0_1px_rgba(251,146,60,0.65)]",
   },
   {
-    key: "gold",
-    border: "border-yellow-300/85",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(245,200,20,0.5),0_0_48px_rgba(245,158,11,0.4)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(245,200,20,0.75),0_0_72px_rgba(245,158,11,0.6)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(245,200,20,0.35)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-yellow-300/55 text-yellow-100 shadow-[0_0_16px_rgba(245,158,11,0.28)]",
-    price: "border-yellow-300/55 text-yellow-100 shadow-[0_0_16px_rgba(245,158,11,0.4)]",
-    panel: "border-yellow-300/45 bg-yellow-950/25",
+    key: "blue",
+    border: "rgba(96,165,250,0.85)",
+    glow: "rgba(59,130,246,0.55)",
+    panelBorder: "border-blue-400/40",
+    panelBg: "bg-blue-950/30",
+    badge: "border-blue-400/55 bg-[#081018]/95 text-blue-100 shadow-[0_0_22px_rgba(59,130,246,0.45)]",
+    price: "border-blue-400/55 bg-[#081018]/95 text-blue-100 shadow-[0_0_22px_rgba(59,130,246,0.45)]",
     unlock:
-      "border-yellow-300/90 bg-[linear-gradient(135deg,rgba(245,200,20,0.28),rgba(62,45,8,0.98))] text-yellow-100 shadow-[0_0_18px_rgba(245,158,11,0.45)] hover:shadow-[0_0_28px_rgba(245,158,11,0.7)]",
-  },
-  {
-    key: "white",
-    border: "border-white/70",
-    glow: "shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.35),0_0_48px_rgba(255,255,255,0.22)]",
-    hover:
-      "group-hover/card:shadow-[0_14px_38px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.55),0_0_72px_rgba(255,255,255,0.35)]",
-    aura: "bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.22)_0%,rgba(0,0,0,0)_70%)]",
-    badge: "border-white/45 text-white shadow-[0_0_16px_rgba(255,255,255,0.2)]",
-    price: "border-white/45 text-white shadow-[0_0_16px_rgba(255,255,255,0.28)]",
-    panel: "border-white/35 bg-white/5",
-    unlock:
-      "border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(12,12,16,0.98))] text-white shadow-[0_0_18px_rgba(255,255,255,0.25)] hover:shadow-[0_0_28px_rgba(255,255,255,0.4)]",
+      "border-blue-400/90 bg-[linear-gradient(135deg,rgba(59,130,246,0.32),rgba(8,22,62,0.98))] text-blue-100 shadow-[0_0_24px_rgba(59,130,246,0.65),inset_0_0_0_1px_rgba(96,165,250,0.45)] hover:shadow-[0_0_36px_rgba(59,130,246,0.85),inset_0_0_0_1px_rgba(96,165,250,0.65)]",
   },
 ] as const;
 
+/**
+ * Module card chrome matching Frontend-Dashboard PlanOfferCard (`size="module"`).
+ * Neon title art lives inside the thumbnail image (same as main site).
+ */
 export function ModuleOfferCard({ module, index }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const showDemo = hasDemo(module.slug);
-  const tone = NEON_TONES[index % NEON_TONES.length]!;
+  const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
+  const showCompare = Boolean(module.comparePrice && module.comparePrice !== "—");
+
+  const shellStyle = {
+    "--poc-border": theme.border,
+    "--poc-glow": theme.glow,
+    borderColor: theme.border,
+    boxShadow: `0 6px 16px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06), 0 0 14px ${theme.glow}`,
+  } as CSSProperties;
 
   return (
     <>
-      <article className="group/card relative z-[1] flex h-full w-full flex-col hover:z-[10] focus-within:z-[10]">
+      <article
+        className="group/card relative z-[1] mx-auto flex h-full w-full min-h-0 flex-col hover:z-[10] focus-within:z-[10]"
+      >
         <div
-          className={cn(
-            "relative flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-2 transition-shadow duration-500",
-            tone.border,
-            tone.glow,
-            tone.hover,
-          )}
+          className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-2 transition-shadow duration-500 group-hover/card:shadow-[0_8px_22px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.07),0_0_28px_var(--poc-glow)]"
+          style={shellStyle}
         >
-          <span
-            className={cn(
-              "pointer-events-none absolute inset-[-18%] z-0 rounded-[2rem] opacity-70 blur-[28px] transition group-hover/card:opacity-100",
-              tone.aura,
-            )}
-          />
-
-          <span className="relative z-[2] m-[1px] flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.35rem] bg-[#04060d] ring-1 ring-black/70">
+          <span className="relative z-[2] m-[1px] flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.45rem] bg-[#04060d] ring-1 ring-black/70">
             <div
               className={cn(
-                "relative z-[5] mx-3 mt-3 inline-flex w-fit items-center rounded-full border bg-black/70 px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.16em] sm:text-[10px]",
-                tone.badge,
+                "relative z-[5] mx-3 mt-3 inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.16em] sm:text-[10px]",
+                "bg-black/70",
+                theme.badge,
               )}
             >
               Module
             </div>
 
-            <div className="relative flex h-full min-h-0 flex-col gap-2 p-2 sm:p-2.5">
+            <div className="relative z-[3] flex h-full min-h-0 flex-col gap-2 p-2 sm:p-2.5">
               <div className="relative aspect-[16/10] min-h-[7rem] w-full shrink-0 overflow-hidden rounded-2xl border-2 border-white/20 sm:min-h-[8.5rem]">
                 <img
                   src={module.image}
                   alt={module.title}
                   loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover/card:scale-[1.03]"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover/card:scale-[1.03] [image-rendering:high-quality]"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).style.display = "none";
                   }}
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/50" />
-                <span
-                  className={cn(
-                    "absolute right-2 top-2 z-[5] inline-flex items-center gap-1 rounded-lg border bg-[#041208]/95 px-2 py-0.5 font-mono text-[10px] font-black tabular-nums",
-                    tone.price,
-                  )}
-                >
-                  <span className="text-white/40 line-through">{module.comparePrice}</span>
-                  {module.unitPrice}
-                </span>
-                <span className="absolute bottom-2 left-2 z-[5] font-mono text-[10px] font-bold tracking-widest text-white/70">
-                  #{String(index + 1).padStart(2, "0")}
-                </span>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/45" />
+
+                <div className="absolute right-0 top-0 z-[8] sm:right-0.5 sm:top-0.5">
+                  <span
+                    className={cn(
+                      "plan-offer-card__vault-price-badge inline-flex flex-col items-center justify-center rounded-md border font-mono font-black tabular-nums leading-none tracking-normal",
+                      theme.price,
+                      showCompare
+                        ? "min-h-[4.25rem] min-w-[4.75rem] gap-1 px-2.5 py-2 text-[14px] sm:min-h-[5.5rem] sm:min-w-[6.75rem] sm:gap-2 sm:px-4 sm:py-3.5 sm:text-[18px]"
+                        : "h-9 w-[4.5rem] text-[13px] sm:h-10 sm:w-20 sm:text-[16px]",
+                    )}
+                    style={{ fontFeatureSettings: '"tnum" 1, "lnum" 1' }}
+                  >
+                    {showCompare ? (
+                      <>
+                        <span className="relative inline-block text-[13px] font-bold leading-[1.2] tracking-[0.02em] text-[rgba(255,245,220,0.55)] sm:text-[18px]">
+                          {module.comparePrice}
+                          <span
+                            aria-hidden
+                            className="pointer-events-none absolute left-[-6%] top-1/2 h-px w-[112%] -translate-y-1/2 bg-[rgba(156,163,175,0.7)]"
+                          />
+                        </span>
+                        <span className="text-[16px] font-black leading-[1.15] tracking-[0.01em] text-[#fff5dc] sm:text-[22px]">
+                          {module.unitPrice}
+                        </span>
+                      </>
+                    ) : (
+                      module.unitPrice
+                    )}
+                  </span>
+                </div>
               </div>
 
               <div
                 className={cn(
-                  "flex min-h-[7.5rem] flex-1 flex-col rounded-2xl border-2 px-2.5 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md sm:min-h-[8rem]",
-                  tone.panel,
+                  "flex min-h-[8.25rem] flex-1 flex-col overflow-hidden rounded-2xl border-2 px-2.5 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md sm:min-h-[8.75rem]",
+                  "bg-black/60",
+                  theme.panelBorder,
+                  theme.panelBg,
                 )}
               >
-                <h3 className="min-h-[2.75em] shrink-0 text-left text-[10px] uppercase leading-snug tracking-[0.04em] text-white sm:text-[11px] sm:tracking-[0.07em]">
+                <h3 className="plan-offer-card__title program-card-title min-h-[2.75em] shrink-0 text-left text-[10px] uppercase leading-snug tracking-[0.04em] text-white sm:text-[11px] sm:tracking-[0.07em]">
                   {module.title}
                 </h3>
 
+                {module.lessonCount != null || module.watchTime || module.videoLength ? (
+                  <div className="program-card-stats-lines mt-1 shrink-0 space-y-0.5 font-mono uppercase tracking-[0.08em] text-cyan-200/88">
+                    {module.lessonCount != null ? (
+                      <p className="text-[10px] sm:text-[11px]">
+                        No. of Videos:{" "}
+                        <span className="text-[11px] font-bold tabular-nums text-white/95 sm:text-[12px]">
+                          {module.lessonCount}
+                        </span>
+                      </p>
+                    ) : null}
+                    {module.watchTime ? (
+                      <p className="text-[9px] sm:text-[10px]">
+                        Watch time:{" "}
+                        <span className="text-[10px] font-bold tabular-nums text-white/95 sm:text-[11px]">
+                          {module.watchTime}
+                        </span>
+                      </p>
+                    ) : null}
+                    {module.videoLength ? (
+                      <p className="text-[8px] sm:text-[9px]">
+                        Video length:{" "}
+                        <span className="font-bold tabular-nums text-white/95">
+                          {module.videoLength}
+                        </span>
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <div className="relative z-10 mt-auto flex shrink-0 flex-col gap-1.5">
                   {showDemo ? <DemoWatchButton plan={module.slug} compact /> : null}
-                  <div className="grid grid-cols-2 gap-1">
+                  <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setDetailsOpen(true)}
-                      className="min-w-0 rounded-xl border border-white/40 bg-black/55 px-1.5 py-1.5 text-[9px] font-black uppercase tracking-[0.09em] text-white/95 transition hover:border-[#f5c814]/55 hover:text-[#ffe9a3] sm:text-[10px]"
+                      className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-white/40 bg-black/55 px-2 py-2 text-[10px] font-black uppercase tracking-[0.09em] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-[#f5c814]/55 hover:text-[#ffe9a3] sm:text-[11px]"
                     >
                       Details
                     </button>
@@ -188,8 +240,8 @@ export function ModuleOfferCard({ module, index }: Props) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={cn(
-                        "min-w-0 rounded-xl border px-1.5 py-1.5 text-center text-[9px] font-black uppercase tracking-[0.09em] transition sm:text-[10px]",
-                        tone.unlock,
+                        "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.09em] transition sm:text-[11px]",
+                        theme.unlock,
                       )}
                     >
                       Unlock

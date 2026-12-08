@@ -1,16 +1,42 @@
 @import "tailwindcss";
 
+/* Match Frontend-Dashboard: Thryon headings + CS Daine Mono body/digits */
 @font-face {
   font-family: "Thryon";
-  src: url("/fonts/Thryon.otf") format("opentype");
+  src:
+    url("/fonts/Thryon.woff2") format("woff2"),
+    url("/fonts/Thryon.woff") format("woff"),
+    url("/fonts/Thryon.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
+@font-face {
+  font-family: "CS Daine Mono";
+  src:
+    url("/fonts/CSDaineMono-Regular.woff2") format("woff2"),
+    url("/fonts/CSDaineMono-Regular.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CS Daine Mono";
+  src:
+    url("/fonts/CSDaineMono-Italic.woff2") format("woff2"),
+    url("/fonts/CSDaineMono-Italic.woff") format("woff");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme {
-  --font-display: "Thryon", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Thryon", "Thyron", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "CS Daine Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "CS Daine Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-digits: "CS Daine Mono", ui-monospace, monospace;
   --color-ink: #040a08;
   --color-panel: #0a1612;
   --color-emerald: #34d399;
@@ -18,6 +44,47 @@
   --color-mint: #6ee7b7;
   --color-gold: #f5c542;
   --color-fog: #c8d5cf;
+}
+
+/* Shared landing width: padded full-bleed on phone/tablet, ~70vw from lg up */
+.landing-shell {
+  width: min(100% - 1.5rem, 70vw);
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .landing-shell {
+    width: min(100% - 2.5rem, 70vw);
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-shell {
+    width: 70vw;
+  }
+}
+
+/* Hero guarantee grid — scale from the panel width, not the viewport */
+.hero-stage {
+  container-type: inline-size;
+  container-name: hero-stage;
+}
+
+.hero-guarantee-title {
+  font-size: clamp(1.15rem, 9cqi, 2.75rem);
+}
+
+.hero-guarantee-primary {
+  font-size: clamp(0.95rem, 5.5cqi, 1.55rem);
+}
+
+.hero-guarantee-secondary {
+  font-size: clamp(0.7rem, 3.4cqi, 0.95rem);
+}
+
+.hero-guarantee-icon {
+  width: clamp(2.75rem, 18cqi, 5.125rem);
+  height: clamp(2.75rem, 18cqi, 5.125rem);
 }
 
 html,
@@ -34,13 +101,29 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings only — real Thryon.otf */
+/* Headings / brand titles — Thryon (single master weight) */
 h1,
 h2,
-h3,
-.font-thryon {
+.font-thryon,
+.programs-stat-heading {
   font-family: var(--font-display);
   font-weight: 400;
+  font-synthesis: none;
+}
+
+/* Digits + UI chrome — CS Daine Mono (same as main site) */
+.font-mono,
+.programs-stat-neon {
+  font-family: var(--font-mono);
+}
+
+/* Module / program card titles — CS Daine bold (main-site plan-offer-card__title) */
+.plan-offer-card__title,
+.program-card-title {
+  font-family: var(--font-mono);
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0.35px currentColor;
+  paint-order: stroke fill;
   font-synthesis: none;
 }
 
@@ -164,7 +247,7 @@ h3,
   border: 1.5px solid;
   background: linear-gradient(165deg, rgba(8, 8, 12, 0.92), rgba(0, 0, 0, 0.88));
   padding: 0.7rem 0.95rem;
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.35;
   color: #f4f4f5;
@@ -262,14 +345,58 @@ h3,
     inset 0 0 20px rgba(255, 255, 255, 0.08);
 }
 
-.neon-pill__dot {
+.neon-pill__num {
   display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
+  min-width: 1.6em;
+  margin-right: 0.45rem;
+  vertical-align: baseline;
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+}
+
+/* Projects list — larger type than default neon pills */
+.projects-neon-list .neon-pill {
+  padding: 0.75rem 0.9rem;
+  font-size: clamp(0.92rem, 0.35vw + 0.85rem, 1.125rem);
+  line-height: 1.4;
+  break-inside: avoid;
+}
+
+@media (min-width: 768px) {
+  .projects-neon-list .neon-pill {
+    padding: 0.9rem 1.1rem;
+  }
+}
+
+.projects-neon-list .neon-pill__num {
+  font-size: 1em;
   margin-right: 0.55rem;
-  border-radius: 999px;
-  vertical-align: middle;
-  box-shadow: 0 0 10px currentColor;
+}
+
+/* Guarantee tiles — deeper / darker neon borders */
+.neon-pill--dark-neon.neon-pill--gold {
+  border-color: rgba(180, 140, 16, 0.95);
+  box-shadow:
+    0 0 16px rgba(140, 100, 10, 0.35),
+    inset 0 0 14px rgba(120, 90, 8, 0.12);
+}
+.neon-pill--dark-neon.neon-pill--pink {
+  border-color: rgba(190, 40, 110, 0.95);
+  box-shadow:
+    0 0 16px rgba(150, 20, 80, 0.35),
+    inset 0 0 14px rgba(120, 15, 60, 0.12);
+}
+.neon-pill--dark-neon.neon-pill--blue {
+  border-color: rgba(40, 100, 200, 0.95);
+  box-shadow:
+    0 0 16px rgba(25, 70, 160, 0.35),
+    inset 0 0 14px rgba(20, 55, 130, 0.12);
+}
+.neon-pill--dark-neon.neon-pill--orange {
+  border-color: rgba(220, 100, 20, 0.98);
+  box-shadow:
+    0 0 18px rgba(180, 70, 10, 0.4),
+    inset 0 0 16px rgba(120, 30, 8, 0.18);
 }
 
 @keyframes syndicate-key-float {
