@@ -75,9 +75,9 @@ export const MONEY_MASTERY_PACK: LandingPack = {
     { value: "11", unit: "Videos", label: "Business Behaviour Psychology", tone: "violet" },
   ],
   teaser:
-    "Money Mastery is the complete foundation — a lifetime vault built to sharpen your understanding of wealth creation, financial systems, and strategic execution. One commitment unlocks permanent access to the knowledge, frameworks, and tools required to build your financial advantage.",
+    "Money Mastery is The Syndicate's flagship, all-access educational vault—engineered to equip aspiring builders, operators, and independent traders with practical command over modern wealth creation, scalable digital systems, and disciplined execution. Rather than offering fragmented theory, a single enrollment unlocks permanent, unrestricted access to five complete technical and strategic curricula under one roof.",
   detailDescription:
-    "Money Mastery is the complete foundation — a lifetime vault built to sharpen your understanding of wealth creation, financial systems, and strategic execution. One checkout at $333 (was $555) unlocks Agentic AI, AI Content Automation, 11 Business Models, 11 Behavioural Psychology programmes, Advanced Technical Trading, Syndicate Dashboard, Affiliate Opportunities, and Certification. 133 videos in total · One lifetime price — no hidden fees, no strings attached, no hidden obligation.",
+    "One checkout at $333 (compare $555) unlocks Full Agentic AI, AI Content Automation, Real World Business Models, Business Behavioural Psychology, Advanced Technical Trading, Syndicate Dashboard, Affiliate Programmes, and Certification. All-Inclusive Lifetime Access: 133 total video lessons across 5 core tracks · One single lifetime payment with zero recurring fees, hidden tiers, or ongoing obligations.",
   buildHighlights: MONEY_MASTERY_ALL_INCLUSIONS,
   modules: buildModules({
     seeds: INCLUDED_VAULTS.map((m) => ({

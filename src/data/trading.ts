@@ -52,9 +52,9 @@ export const TRADING_PACK: LandingPack = {
     { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
   ],
   teaser:
-    "The financial markets are a battlefield engineered to transfer wealth from the emotional to the disciplined. This protocol is your definitive strategic weapon — master-level technical analysis, high-leverage indicators, and cold, mathematical execution across stocks and crypto.",
+    "Reading live price charts without a structured framework often leads to emotional entries, premature exits, and avoidable capital loss. The Trading Advanced Technical Analysis Pack distills 53 progressive lessons into a cohesive, rule-based market methodology designed to take beginners from chart confusion to disciplined, objective execution.",
   detailDescription:
-    "The financial markets are a battlefield engineered to transfer wealth from the emotional to the disciplined. If you are trading based on hype, hope, or uncalculated intuition, you are not an investor—you are liquidity. Unlock the full stack for $150 — Scalpel Protocol, Master Trader strategies, setups, and classified execution secrets — or buy individual modules at $99 each ($129 compare).",
+    "Master candlestick price action, structural setups, and strict risk-to-reward across equities, forex, and crypto. Full pack $150 lifetime (compare $222) · Module sub-packs $99 each (4 modules). 23 strategies across patterns, setups, and execution.",
   buildHighlights: TRADING_ALL_STRATEGIES,
   modules: buildModules({
     seeds: TRADING_MODULES.map((m) => ({

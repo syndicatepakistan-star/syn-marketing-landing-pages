@@ -6,7 +6,9 @@ import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { TRUSTED_OPERATORS } from "@/data/trustedOperators";
 import { DetailsModal } from "@/components/DetailsModal";
+import { PackHeroDescription } from "@/components/PackHeroDescription";
 import { WhatYouGetStats } from "@/components/WhatYouGetStats";
+import { packFullDescription } from "@/data/packFullDescriptions";
 import { cn } from "@/lib/cn";
 import { heroImageSources } from "@/lib/heroImage";
 
@@ -79,8 +81,9 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
   return (
     <>
       <section
+        id="pack-hero"
         ref={sectionRef}
-        className="landing-shell relative z-10 pt-4 lg:pt-6"
+        className="landing-shell relative z-10 scroll-mt-28 pt-4 lg:pt-6"
       >
         <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2 lg:items-start lg:gap-0">
           {/* LEFT — image + guarantee tiles; sticky split only from lg */}
@@ -272,7 +275,12 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                 }
               />
 
-              <p className="mt-4 font-mono text-base leading-relaxed text-[#c8d5cf]">{pack.teaser}</p>
+              <PackHeroDescription
+                teaser={pack.teaser}
+                fullDescription={packFullDescription(pack.plan, pack.detailDescription)}
+                projects={pack.buildHighlights}
+                projectsHeading={pack.projectsHeading}
+              />
 
               <div className="mx-auto mt-6 w-full max-w-xl">
                 <div className="rounded-2xl border border-white/15 bg-black/70 px-4 py-4 sm:px-6 sm:py-5">

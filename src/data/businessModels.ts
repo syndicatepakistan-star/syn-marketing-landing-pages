@@ -82,7 +82,7 @@ export const BUSINESS_MODELS_PACK: LandingPack = {
     { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
   ],
   teaser:
-    "Eleven real-world models with zero-inventory / low-cost starts — pick the lane that matches your edge and test safely for $75 instead of gambling thousands on a guru.",
+    "Eleven real-world business model blueprints for building and monetising digital businesses — practical operator systems, not theory lectures.",
   detailDescription:
     "These are independent businesses you own. Unlock all 11 Real World Business Models for $175 (was $824 if purchased separately) — or deploy a single model at $75: AI content, apps, web builds, eBooks, gaming, graphics, clothing, Python, blogging, and more.",
   buildHighlights: BUSINESS_MODEL_ALL_PROGRAMMES,

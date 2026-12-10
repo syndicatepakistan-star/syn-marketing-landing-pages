@@ -53,9 +53,9 @@ export const AGENTIC_AI_PACK: LandingPack = {
     { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
   ],
   teaser:
-    "Manual workflows are wage labour disguised as entrepreneurship — stop babysitting tasks agents should execute. Agentic AI installs autonomous n8n pipelines, Claude Code systems, MCP servers, and RAG stacks that compound leverage while you architect the empire.",
+    "Spending hours on repetitive administrative workflows, sorting through an overloaded inbox, or shelving software ideas because you lack a traditional computer science background is no longer necessary. The Agentic AI Masterclass Bundle provides a structured, beginner-accessible engineering roadmap designed to give you complete operational control over modern AI tools—without requiring you to write traditional code from scratch.",
   detailDescription:
-    "Agentic AI is not a single course — it is a vault of autonomous systems. Buy once for $150 and unlock every module below: n8n agents, Claude Code doctrine, MCP workflows, RAG pipelines, and business automations built for operators who refuse manual execution. Deploy à la carte across the vault at $14 per module if you prefer surgical strikes over total vault capture.",
+    "Organized across 26 specialized modules, this curriculum takes you from foundational concepts to deploying production-grade automation systems. Full pack $150 lifetime (compare $222) · À la carte $14 per module (26 modules · $364 if bought separately). Build 30 practical systems spanning productivity automations, full-stack apps, and multi-agent orchestration.",
   buildHighlights: AGENTIC_ALL_PROJECTS,
   modules: buildModules({
     seeds: AGENTIC_MODULES.map((m, i) => ({

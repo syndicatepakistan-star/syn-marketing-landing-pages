@@ -125,10 +125,22 @@ export function ModuleOfferCard({ module, index }: Props) {
         className="group/card relative z-[1] mx-auto flex h-full w-full min-h-0 flex-col hover:z-[10] focus-within:z-[10]"
       >
         <div
-          className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-2 transition-shadow duration-500 group-hover/card:shadow-[0_8px_22px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.07),0_0_28px_var(--poc-glow)]"
+          className={cn(
+            "relative flex h-full min-h-0 flex-col rounded-3xl border-2 transition-shadow duration-500 group-hover/card:shadow-[0_8px_22px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.07),0_0_28px_var(--poc-glow)]",
+            module.lessonCount != null || module.watchTime || module.videoLength
+              ? "overflow-visible"
+              : "overflow-hidden",
+          )}
           style={shellStyle}
         >
-          <span className="relative z-[2] m-[1px] flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.45rem] bg-[#04060d] ring-1 ring-black/70">
+          <span
+            className={cn(
+              "relative z-[2] m-[1px] flex min-h-0 flex-1 flex-col rounded-[1.45rem] bg-[#04060d] ring-1 ring-black/70",
+              module.lessonCount != null || module.watchTime || module.videoLength
+                ? "overflow-visible"
+                : "overflow-hidden",
+            )}
+          >
             <div
               className={cn(
                 "relative z-[5] mx-3 mt-3 inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.16em] sm:text-[10px]",
@@ -186,8 +198,11 @@ export function ModuleOfferCard({ module, index }: Props) {
 
               <div
                 className={cn(
-                  "flex min-h-[8.25rem] flex-1 flex-col overflow-hidden rounded-2xl border-2 px-2.5 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md sm:min-h-[8.75rem]",
+                  "flex flex-1 flex-col rounded-2xl border-2 px-2.5 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md",
                   "bg-black/60",
+                  module.lessonCount != null || module.watchTime || module.videoLength
+                    ? "min-h-[11.5rem] overflow-visible sm:min-h-[12.25rem]"
+                    : "min-h-[8.25rem] overflow-hidden sm:min-h-[8.75rem]",
                   theme.panelBorder,
                   theme.panelBg,
                 )}
