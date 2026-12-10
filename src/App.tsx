@@ -1,29 +1,67 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { BgVideo } from "@/components/BgVideo";
-import { AiContentLanding } from "@/landings/ai-content-automation/AiContentLanding";
-import { MoneyMasteryLanding } from "@/landings/money-mastery/MoneyMasteryLanding";
-import { AgenticAiLanding } from "@/landings/agentic-ai/AgenticAiLanding";
-import { TradingLanding } from "@/landings/trading/TradingLanding";
-import { BusinessBehaviouralPsychologyLanding } from "@/landings/business-behavioural-psychology/BusinessBehaviouralPsychologyLanding";
-import { BusinessModelsLanding } from "@/landings/business-models/BusinessModelsLanding";
+
+const AiContentLanding = lazy(() =>
+  import("@/landings/ai-content-automation/AiContentLanding").then((m) => ({
+    default: m.AiContentLanding,
+  })),
+);
+const MoneyMasteryLanding = lazy(() =>
+  import("@/landings/money-mastery/MoneyMasteryLanding").then((m) => ({
+    default: m.MoneyMasteryLanding,
+  })),
+);
+const AgenticAiLanding = lazy(() =>
+  import("@/landings/agentic-ai/AgenticAiLanding").then((m) => ({
+    default: m.AgenticAiLanding,
+  })),
+);
+const TradingLanding = lazy(() =>
+  import("@/landings/trading/TradingLanding").then((m) => ({
+    default: m.TradingLanding,
+  })),
+);
+const BusinessBehaviouralPsychologyLanding = lazy(() =>
+  import("@/landings/business-behavioural-psychology/BusinessBehaviouralPsychologyLanding").then(
+    (m) => ({ default: m.BusinessBehaviouralPsychologyLanding }),
+  ),
+);
+const BusinessModelsLanding = lazy(() =>
+  import("@/landings/business-models/BusinessModelsLanding").then((m) => ({
+    default: m.BusinessModelsLanding,
+  })),
+);
+
+function LandingFallback() {
+  return (
+    <div className="flex min-h-[50dvh] items-center justify-center" aria-busy="true">
+      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/55">
+        Loading…
+      </p>
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <BgVideo />
       <div className="relative z-10">
-        <Routes>
-          <Route path="/" element={<Navigate to="/ai-content-automation" replace />} />
-          <Route path="/ai-content-automation" element={<AiContentLanding />} />
-          <Route path="/money-mastery" element={<MoneyMasteryLanding />} />
-          <Route path="/agentic-ai" element={<AgenticAiLanding />} />
-          <Route path="/trading" element={<TradingLanding />} />
-          <Route
-            path="/business-behavioural-psychology"
-            element={<BusinessBehaviouralPsychologyLanding />}
-          />
-          <Route path="/business-models" element={<BusinessModelsLanding />} />
-        </Routes>
+        <Suspense fallback={<LandingFallback />}>
+          <Routes>
+            <Route path="/" element={<Navigate to="/ai-content-automation" replace />} />
+            <Route path="/ai-content-automation" element={<AiContentLanding />} />
+            <Route path="/money-mastery" element={<MoneyMasteryLanding />} />
+            <Route path="/agentic-ai" element={<AgenticAiLanding />} />
+            <Route path="/trading" element={<TradingLanding />} />
+            <Route
+              path="/business-behavioural-psychology"
+              element={<BusinessBehaviouralPsychologyLanding />}
+            />
+            <Route path="/business-models" element={<BusinessModelsLanding />} />
+          </Routes>
+        </Suspense>
       </div>
     </BrowserRouter>
   );

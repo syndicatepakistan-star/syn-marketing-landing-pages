@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
+import { moduleImageSources } from "@/lib/moduleImage";
 
 type Props = {
   open: boolean;
@@ -44,6 +45,8 @@ export function DetailsModal({
 
   if (!open) return null;
 
+  const thumb = imageSrc ? moduleImageSources(imageSrc) : null;
+
   return createPortal(
     <div
       className="fixed inset-0 z-[110] flex items-end justify-center bg-black/80 p-3 backdrop-blur-sm sm:items-center sm:p-6"
@@ -56,9 +59,19 @@ export function DetailsModal({
         className="relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-emerald-300/55 bg-[#04060d] shadow-[0_0_72px_rgba(52,211,153,0.35)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {imageSrc ? (
+        {thumb ? (
           <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10">
-            <img src={imageSrc} alt="" className="h-full w-full object-cover" />
+            <picture>
+              {thumb.webp ? <source type="image/webp" srcSet={thumb.webp} /> : null}
+              <img
+                src={thumb.src}
+                alt=""
+                width={720}
+                height={405}
+                className="h-full w-full object-cover"
+                decoding="async"
+              />
+            </picture>
             <div className="absolute inset-0 bg-gradient-to-t from-[#04060d] via-transparent to-black/30" />
           </div>
         ) : null}

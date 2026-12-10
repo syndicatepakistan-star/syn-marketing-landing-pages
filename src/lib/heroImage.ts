@@ -16,6 +16,7 @@ export function heroImageSources(heroImage: string) {
         ? `${base}-360w.avif 360w, ${base}-540w.avif 540w, ${base}.avif 571w`
         : undefined,
     thumb: isNeon ? `${base}-360w.webp` : `${base}.webp`,
-    sizes: "(max-width: 1023px) min(100vw - 1.5rem, 70vw), 35vw",
+    // Match hero stage: mobile full-bleed column ≈ 92vw; desktop sticky half ≈ 35–42vw.
+    sizes: "(max-width: 639px) 92vw, (max-width: 1023px) 48vw, 36vw",
   };
 }

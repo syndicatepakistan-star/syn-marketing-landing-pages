@@ -4,6 +4,7 @@ import type { LandingModule } from "@/data/packTypes";
 import { DemoWatchButton } from "@/components/DemoWatchButton";
 import { DetailsModal } from "@/components/DetailsModal";
 import { hasDemo } from "@/data/demoLinks";
+import { moduleImageSources } from "@/lib/moduleImage";
 
 type Props = {
   module: LandingModule;
@@ -111,6 +112,7 @@ export function ModuleOfferCard({ module, index }: Props) {
   const showDemo = hasDemo(module.slug);
   const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
   const showCompare = Boolean(module.comparePrice && module.comparePrice !== "—");
+  const thumb = moduleImageSources(module.image);
 
   const shellStyle = {
     "--poc-border": theme.border,
@@ -153,16 +155,24 @@ export function ModuleOfferCard({ module, index }: Props) {
 
             <div className="relative z-[3] flex h-full min-h-0 flex-col gap-2 p-2 sm:p-2.5">
               <div className="relative aspect-[16/10] min-h-[7rem] w-full shrink-0 overflow-hidden rounded-2xl border-2 border-white/20 sm:min-h-[8.5rem]">
-                <img
-                  src={module.image}
-                  alt={module.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover/card:scale-[1.03] [image-rendering:high-quality]"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = "none";
-                  }}
-                />
+                <picture>
+                  {thumb.webp ? (
+                    <source type="image/webp" srcSet={thumb.webp} sizes={thumb.sizes} />
+                  ) : null}
+                  <img
+                    src={thumb.src}
+                    alt={module.title}
+                    width={720}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    sizes={thumb.sizes}
+                    className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover/card:scale-[1.03]"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </picture>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/45" />
 
                 <div className="absolute right-0 top-0 z-[8] sm:right-0.5 sm:top-0.5">

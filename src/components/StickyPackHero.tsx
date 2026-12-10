@@ -131,7 +131,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
               >
                 {/* Square 1 — BULLETPROOF GUARANTEE */}
                 <article className="neon-pill neon-pill--gold neon-pill--dark-neon !mb-0 flex min-h-0 flex-col items-center justify-center overflow-hidden !rounded-xl !bg-black p-2 text-center sm:!rounded-2xl sm:p-3 md:p-4">
-                  <h2
+                  <p
                     className="hero-guarantee-title font-thryon flex flex-col gap-0.5 uppercase leading-[0.92] tracking-[0.02em]"
                     style={{
                       color: DOT.gold,
@@ -140,7 +140,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                   >
                     <span>Bulletproof</span>
                     <span>Guarantee</span>
-                  </h2>
+                  </p>
                 </article>
 
                 {/* Squares 2–4 — Free Audit / 48hr Refund / No Hidden… */}

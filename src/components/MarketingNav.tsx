@@ -89,6 +89,7 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
                 className="h-8 w-auto object-contain md:h-9"
                 width={148}
                 height={40}
+                decoding="async"
               />
             </a>
 
@@ -135,6 +136,7 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
                 className="h-10 w-auto object-contain"
                 width={148}
                 height={40}
+                decoding="async"
               />
             </a>
 

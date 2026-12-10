@@ -182,7 +182,7 @@ function SectionHeading({
   color: string;
 }) {
   return (
-    <h3
+    <h2
       className={cn(
         "border-b border-current/30 pb-2 text-left font-mono text-[15px] font-bold uppercase tracking-[0.12em] sm:text-[16px]",
         colorClass,
@@ -190,7 +190,7 @@ function SectionHeading({
       style={{ color }}
     >
       {label}
-    </h3>
+    </h2>
   );
 }
 

@@ -12,7 +12,7 @@ export function BgVideo({ className = "" }: { className?: string }) {
         loop
         playsInline
         preload="metadata"
-        poster="/assets/offers/ai-content-automation-neon.webp"
+        poster="/assets/offers/ai-content-automation-neon-360w.webp"
       >
         <source src="/assets/bg.mp4" type="video/mp4" />
       </video>

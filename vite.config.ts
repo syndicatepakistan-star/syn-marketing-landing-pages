@@ -13,4 +13,16 @@ export default defineConfig({
   server: {
     port: 5174,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/hls.js")) return "hls";
+          if (id.includes("node_modules/react-dom")) return "react-dom";
+          if (id.includes("node_modules/react-router")) return "router";
+          if (id.includes("node_modules/react/")) return "react";
+        },
+      },
+    },
+  },
 });
