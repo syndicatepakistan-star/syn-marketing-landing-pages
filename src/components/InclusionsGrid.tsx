@@ -12,23 +12,23 @@ export type InclusionStat = {
 const TONE: Record<StatTone, { figure: string; glow: string }> = {
   gold: {
     figure: "text-yellow-300",
-    glow: "drop-shadow-[0_0_12px_rgba(253,224,71,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(253,224,71,0.65)]",
   },
   green: {
     figure: "text-emerald-400",
-    glow: "drop-shadow-[0_0_12px_rgba(52,211,153,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(52,211,153,0.65)]",
   },
   pink: {
     figure: "text-pink-400",
-    glow: "drop-shadow-[0_0_12px_rgba(244,114,182,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(244,114,182,0.65)]",
   },
   violet: {
     figure: "text-purple-400",
-    glow: "drop-shadow-[0_0_12px_rgba(192,132,252,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(192,132,252,0.65)]",
   },
   cyan: {
     figure: "text-sky-400",
-    glow: "drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]",
   },
 };
 
@@ -107,7 +107,7 @@ export function InclusionsGrid({
           <div className="flex items-baseline justify-center gap-1.5">
             <span
               className={cn(
-                "font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]",
+                "font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]",
                 compact ? "text-[1.55rem]" : "text-[1.85rem] sm:text-[2.15rem]",
               )}
             >

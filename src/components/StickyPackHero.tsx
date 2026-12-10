@@ -256,7 +256,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                 plusContent={
                   pack.plan === "bundle" ? (
                     <div className="flex w-full flex-col items-center justify-center px-2 py-2.5 text-center sm:px-3 sm:py-3">
-                      <div className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]">
+                      <div className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]">
                         53
                       </div>
                       <div className="mt-0.5 font-mono text-[clamp(9px,2.2vw,11px)] font-extrabold uppercase leading-none tracking-[0.08em] text-sky-400">
@@ -450,7 +450,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
 
               <a
                 href={plan === "full" ? pack.checkoutUrl : "#modules"}
-                className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_36px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_48px_rgba(52,211,153,0.65)]"
+                className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_34px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_46px_rgba(52,211,153,0.65)]"
               >
                 {plan === "full" ? `Unlock full pack · ${pack.displayPrice}` : `Browse modules · ${pack.modulePrice}`}
               </a>

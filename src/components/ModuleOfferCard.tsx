@@ -118,7 +118,7 @@ export function ModuleOfferCard({ module, index }: Props) {
     "--poc-border": theme.border,
     "--poc-glow": theme.glow,
     borderColor: theme.border,
-    boxShadow: `0 6px 16px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06), 0 0 14px ${theme.glow}`,
+    boxShadow: `0 6px 16px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06), 0 0 12px ${theme.glow}`,
   } as CSSProperties;
 
   return (
@@ -128,7 +128,7 @@ export function ModuleOfferCard({ module, index }: Props) {
       >
         <div
           className={cn(
-            "relative flex h-full min-h-0 flex-col rounded-3xl border-2 transition-shadow duration-500 group-hover/card:shadow-[0_8px_22px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.07),0_0_28px_var(--poc-glow)]",
+            "relative flex h-full min-h-0 flex-col rounded-3xl border-2 transition-shadow duration-500 group-hover/card:shadow-[0_8px_22px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.07),0_0_26px_var(--poc-glow)]",
             module.lessonCount != null || module.watchTime || module.videoLength
               ? "overflow-visible"
               : "overflow-hidden",

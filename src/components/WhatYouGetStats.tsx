@@ -7,23 +7,23 @@ const TONE_NEON: Record<
 > = {
   gold: {
     figure: "text-yellow-300",
-    glow: "drop-shadow-[0_0_12px_rgba(253,224,71,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(253,224,71,0.65)]",
   },
   green: {
     figure: "text-emerald-400",
-    glow: "drop-shadow-[0_0_12px_rgba(52,211,153,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(52,211,153,0.65)]",
   },
   pink: {
     figure: "text-pink-400",
-    glow: "drop-shadow-[0_0_12px_rgba(244,114,182,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(244,114,182,0.65)]",
   },
   violet: {
     figure: "text-purple-400",
-    glow: "drop-shadow-[0_0_12px_rgba(192,132,252,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(192,132,252,0.65)]",
   },
   cyan: {
     figure: "text-sky-400",
-    glow: "drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]",
+    glow: "drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]",
   },
 };
 
@@ -84,7 +84,7 @@ function FreeAuditPlusCell() {
   return (
     <div className="flex w-full flex-col items-center justify-center px-2 py-2.5 text-center sm:px-3 sm:py-3">
       <div className="flex items-baseline justify-center gap-1.5">
-        <span className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_12px_rgba(56,189,248,0.65)]">
+        <span className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]">
           $5k
         </span>
         <span className="font-mono text-[clamp(9px,2.2vw,11px)] font-semibold tracking-[0.04em] text-sky-300/90">
