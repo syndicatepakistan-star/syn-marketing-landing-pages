@@ -39,7 +39,7 @@ export const AI_CONTENT_PACK: LandingPack = {
   titleLines: ["AI", "Content", "Automation"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/ai-content-automation-neon.webp",
-  checkoutUrl: syndicateUnlockUrl("ai-content-automation"),
+  checkoutUrl: syndicateUnlockUrl("ai_content_automation", "150"),
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$150",
   comparePrice: "$222",
@@ -58,7 +58,7 @@ export const AI_CONTENT_PACK: LandingPack = {
   teaser:
     "Launching a high-performing video channel no longer requires on-camera appearances, expensive studio hardware, or years of manual video-editing experience. The AI Content Automation Pack provides a complete, step-by-step production system for turning structured ideas into polished short-form videos, visual explainers, and long-form documentaries—entirely from your computer.",
   detailDescription:
-    "Across 29 focused modules you master audience-retention scripting, neural voiceovers, AI visual generation, batch production, and platform compliance. Full pack $150 lifetime (compare $222) · À la carte $14 per module (29 modules · $406 if bought separately). Build 28 practical assets and channels.",
+    "Across 29 focused modules you master audience-retention scripting, neural voiceovers, AI visual generation, batch production, and platform compliance. Full pack $150 lifetime vault (limited time offer) $14 per module (29 modules · $406 if bought separately). Build 28 practical projects.",
   buildHighlights: AI_CONTENT_ALL_PROJECTS,
   modules: buildModules({
     seeds: MODULE_TITLES.map((title, i) => ({

@@ -29,8 +29,6 @@ export function StickyCheckoutBar({ pack }: { pack: LandingPack }) {
         </div>
         <a
           href={pack.checkoutUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/85 bg-[linear-gradient(135deg,rgba(52,211,153,0.42),rgba(4,47,28,0.98))] px-4 py-2.5 font-mono text-[11px] font-black uppercase tracking-[0.14em] text-emerald-50 shadow-[0_0_22px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_34px_rgba(52,211,153,0.7)] sm:min-h-12 sm:px-6 sm:py-3.5 sm:text-[12px] md:px-8 md:text-[13px] lg:text-[14px]"
         >
           Unlock

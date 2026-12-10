@@ -55,8 +55,30 @@ export type PackStory = {
   reassurance: readonly string[];
 };
 
-export function syndicateUnlockUrl(slug: string): string {
-  return `https://the-syndicate.com/programs?slug=${encodeURIComponent(slug)}#syndicate-elite-offers`;
+const SYNDICATE_SITE = "https://the-syndicate.com";
+
+/** Strip $ / copy → numeric amount for Stripe create-session. */
+export function priceToAmount(price: string): string {
+  return String(price || "").replace(/[^0-9.]/g, "").trim();
+}
+
+/**
+ * Direct Stripe checkout on the main site (guest pay-first).
+ * Skips /programs details — opens `/checkout/buy` which creates the session and redirects to Stripe.
+ */
+export function syndicateUnlockUrl(plan: string, amount: string): string {
+  let planKey = (plan || "").trim().toLowerCase().replace(/-/g, "_");
+  if (planKey === "money_mastery" || planKey === "moneymastery") planKey = "bundle";
+  if (planKey === "trading") planKey = "trading_technical_analysis";
+  if (planKey === "ai_content") planKey = "ai_content_automation";
+
+  const amountValue = priceToAmount(amount);
+  const search = new URLSearchParams({
+    plan: planKey,
+    amount: amountValue || "0",
+    buy: "1",
+  });
+  return `${SYNDICATE_SITE}/checkout/buy?${search.toString()}`;
 }
 
 export type ModuleSeed = {
@@ -83,7 +105,7 @@ export function buildModules(opts: {
       image: seed.image,
       unitPrice: seed.unitPrice ?? opts.unitPrice,
       comparePrice: seed.comparePrice ?? opts.comparePrice,
-      unlockUrl: syndicateUnlockUrl(seed.slug),
+      unlockUrl: syndicateUnlockUrl(seed.slug, seed.unitPrice ?? opts.unitPrice),
       teaser: `${seed.title} — ${opts.teaserSuffix}`,
       ...stats,
     };

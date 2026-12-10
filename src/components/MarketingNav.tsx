@@ -94,8 +94,6 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
 
             <a
               href={checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-3 py-2 font-mono text-[10px] font-black uppercase tracking-[0.12em] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.3)] transition hover:border-emerald-200/80 hover:text-white md:px-3.5 md:text-[11px]"
             >
               Unlock
@@ -163,8 +161,6 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
 
             <a
               href={checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               className="ml-2 inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-4 py-2.5 font-mono text-[11px] font-black uppercase tracking-[0.14em] text-emerald-100 shadow-[0_0_18px_rgba(52,211,153,0.3)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200/80 hover:text-white hover:shadow-[0_0_32px_rgba(52,211,153,0.6)]"
             >
               Unlock Full Pack
@@ -195,8 +191,6 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
               ))}
               <a
                 href={checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="mt-2 inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-300/55 bg-[linear-gradient(135deg,rgba(52,211,153,0.22),rgba(4,47,28,0.95))] px-4 font-mono text-[12px] font-black uppercase tracking-[0.14em] text-emerald-100"
                 onClick={() => setMenuOpen(false)}
               >

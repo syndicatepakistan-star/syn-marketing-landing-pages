@@ -80,34 +80,6 @@ export function PackLanding({ pack }: { pack: LandingPack }) {
           </div>
         </section>
 
-        <section className="relative z-10 pb-10">
-          <div className="landing-shell max-w-4xl overflow-hidden rounded-[1.5rem] border-2 border-white/20 bg-black/55 px-5 py-10 text-center sm:rounded-[2rem] sm:px-8 sm:py-12 md:px-10">
-            <h2 className="text-[clamp(1.5rem,1.1rem+1.8vw,2.25rem)] tracking-tight text-white">
-              One checkout. Lifetime access.
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl font-body text-[0.95rem] leading-relaxed text-[#c8d5cf] sm:text-base">
-              Unlock the full vault on The Syndicate — or strike a single module when you only need
-              one protocol.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={pack.checkoutUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-xl border border-emerald-300/90 bg-[linear-gradient(135deg,rgba(52,211,153,0.35),rgba(4,47,28,0.98))] px-6 py-3.5 font-mono text-xs font-black uppercase tracking-[0.16em] text-emerald-100 shadow-[0_0_28px_rgba(52,211,153,0.55)] transition hover:shadow-[0_0_42px_rgba(52,211,153,0.75)] sm:px-7"
-              >
-                {pack.openLabel} · {pack.displayPrice}
-              </a>
-              <a
-                href="#modules"
-                className="inline-flex min-h-11 items-center rounded-xl border border-white/35 bg-black/50 px-6 py-3.5 font-mono text-xs font-black uppercase tracking-[0.14em] text-white/90 transition hover:border-[#f5c814]/55 hover:text-[#ffe9a3]"
-              >
-                Browse Modules
-              </a>
-            </div>
-          </div>
-        </section>
-
         <footer className="relative z-10 border-t border-white/10 px-4 py-8 text-center sm:px-6">
           <p className="font-body text-[0.65rem] tracking-[0.25em] text-white/60 uppercase">
             © {new Date().getFullYear()} {pack.brand} · Marketing landing

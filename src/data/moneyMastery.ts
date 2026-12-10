@@ -46,7 +46,7 @@ export const MONEY_MASTERY_PACK: LandingPack = {
   titleLines: ["Money", "Mastery"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/money-mastery-v2.jpg",
-  checkoutUrl: syndicateUnlockUrl("money-mastery"),
+  checkoutUrl: syndicateUnlockUrl("bundle", "333"),
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$333",
   comparePrice: "$555",
@@ -91,5 +91,9 @@ export const MONEY_MASTERY_PACK: LandingPack = {
     comparePrice: "—",
     teaserSuffix:
       "included inside Money Mastery lifetime access. One checkout unlocks the full vault.",
-  }),
+  }).map((mod) => ({
+    ...mod,
+    // Included vaults are not sold alone — unlock goes to Money Mastery Stripe checkout.
+    unlockUrl: syndicateUnlockUrl("bundle", "333"),
+  })),
 };

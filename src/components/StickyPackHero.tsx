@@ -5,7 +5,6 @@ import type { LandingPack } from "@/data/packTypes";
 import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { TRUSTED_OPERATORS } from "@/data/trustedOperators";
-import { DetailsModal } from "@/components/DetailsModal";
 import { PackHeroDescription } from "@/components/PackHeroDescription";
 import { WhatYouGetStats } from "@/components/WhatYouGetStats";
 import { packFullDescription } from "@/data/packFullDescriptions";
@@ -41,7 +40,6 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [plan, setPlan] = useState<"full" | "modules">("full");
-  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -395,7 +393,10 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
 
               <button
                 type="button"
-                onClick={() => setPlan("modules")}
+                onClick={() => {
+                  setPlan("modules");
+                  document.getElementById("modules")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
                 className={cn(
                   "flex w-full items-center justify-between gap-3 rounded-2xl border-2 bg-black/70 px-4 py-3.5 text-left transition",
                   plan === "modules"
@@ -415,7 +416,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                       <span className="h-2.5 w-2.5 rounded-full bg-[#f5c814]" />
                     ) : null}
                   </span>
-                  <p className="font-body text-sm font-semibold text-white">One-time module</p>
+                  <p className="font-body text-sm font-semibold text-white">Buy only one Module</p>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-xs text-white/60 line-through">{pack.moduleCompare}</p>
@@ -449,19 +450,10 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
 
               <a
                 href={plan === "full" ? pack.checkoutUrl : "#modules"}
-                target={plan === "full" ? "_blank" : undefined}
-                rel={plan === "full" ? "noopener noreferrer" : undefined}
                 className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_36px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_48px_rgba(52,211,153,0.65)]"
               >
                 {plan === "full" ? `Unlock full pack · ${pack.displayPrice}` : `Browse modules · ${pack.modulePrice}`}
               </a>
-              <button
-                type="button"
-                onClick={() => setDetailsOpen(true)}
-                className="inline-flex w-full items-center justify-center rounded-xl border border-white/30 bg-black/50 px-5 py-3 font-mono text-[11px] font-black tracking-[0.12em] text-white/90 uppercase transition hover:border-[#f5c814]/55 hover:text-[#ffe9a3]"
-              >
-                {pack.detailsLabel}
-              </button>
 
               <div className="pt-2">
                 <h2 className="font-thryon text-center text-[clamp(1.05rem,2.4vw,1.35rem)] tracking-tight text-white">
@@ -507,19 +499,6 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
           </div>
         </div>
       </section>
-
-      <DetailsModal
-        open={detailsOpen}
-        onClose={() => setDetailsOpen(false)}
-        title={pack.title}
-        description={pack.detailDescription}
-        features={pack.modules.map((m) => m.title)}
-        imageSrc={pack.heroImage}
-        price={pack.displayPrice}
-        comparePrice={pack.comparePrice}
-        unlockHref={pack.checkoutUrl}
-        unlockLabel={pack.openLabel}
-      />
     </>
   );
 }

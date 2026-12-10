@@ -22,7 +22,7 @@ export const BUSINESS_BEHAVIOURAL_PSYCHOLOGY_PACK: LandingPack = {
   titleLines: ["Business", "Behavioural", "Psychology"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/business-behavioural-psychology-neon.webp",
-  checkoutUrl: syndicateUnlockUrl("level1_business_psychology"),
+  checkoutUrl: syndicateUnlockUrl("level1_business_psychology", "199"),
   programsUrl: "https://the-syndicate.com/programs",
   displayPrice: "$199",
   comparePrice: "$1,089",
@@ -41,7 +41,7 @@ export const BUSINESS_BEHAVIOURAL_PSYCHOLOGY_PACK: LandingPack = {
   teaser:
     "Business fails when behaviour fails. These 11 programmes install the operator psychology elite operators use under pressure — discipline, risk doctrine, consistency, and capital philosophy matched to real execution.",
   detailDescription:
-    "Eleven Business Behavioural Psychology programmes built for Syndicate operators. Unlock the full psychology stack for $199 (was $1,089 if purchased separately) — or strike a single programme at $99 when you only need one doctrine.",
+    "Eleven Business Behavioural Psychology programmes built for Syndicate operators — discipline, risk doctrine, consistency, and capital philosophy matched to real execution.",
   buildHighlights: PSYCHOLOGY_ALL_PROGRAMMES,
   modules: buildModules({
     seeds: PSYCHOLOGY_MODULES.map((m) => ({

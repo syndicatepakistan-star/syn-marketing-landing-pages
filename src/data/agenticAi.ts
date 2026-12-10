@@ -36,7 +36,7 @@ export const AGENTIC_AI_PACK: LandingPack = {
   titleLines: ["Agentic", "AI"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/agentic-ai-neon.webp",
-  checkoutUrl: syndicateUnlockUrl("agentic-ai"),
+  checkoutUrl: syndicateUnlockUrl("agentic_ai", "150"),
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$150",
   comparePrice: "$222",
@@ -55,7 +55,7 @@ export const AGENTIC_AI_PACK: LandingPack = {
   teaser:
     "Spending hours on repetitive administrative workflows, sorting through an overloaded inbox, or shelving software ideas because you lack a traditional computer science background is no longer necessary. The Agentic AI Masterclass Bundle provides a structured, beginner-accessible engineering roadmap designed to give you complete operational control over modern AI tools—without requiring you to write traditional code from scratch.",
   detailDescription:
-    "Organized across 26 specialized modules, this curriculum takes you from foundational concepts to deploying production-grade automation systems. Full pack $150 lifetime (compare $222) · À la carte $14 per module (26 modules · $364 if bought separately). Build 30 practical systems spanning productivity automations, full-stack apps, and multi-agent orchestration.",
+    "Organized across 26 specialized modules, this curriculum takes you from foundational concepts to deploying production-grade automation systems. Full pack $150 lifetime (compare $222). Build 30 practical systems spanning productivity automations, full-stack apps, and multi-agent orchestration.",
   buildHighlights: AGENTIC_ALL_PROJECTS,
   modules: buildModules({
     seeds: AGENTIC_MODULES.map((m, i) => ({

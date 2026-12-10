@@ -68,7 +68,7 @@ export const STORY_TRUST_CARDS = [
   },
   {
     title: "One checkout, lifetime",
-    body: "Unlock the full vault once — or strike a single module à la carte when you only need one protocol.",
+    body: "Unlock the full vault once — or strike a single module when you only need one protocol.",
   },
 ] as const;
 
@@ -108,6 +108,6 @@ export const STORY_LEFT_GUARANTEE_TILES = [
 
 export const STORY_REASSURANCE = [
   "Lifetime access on full pack",
-  "Modules available à la carte",
+  "Modules available individually",
   "Own every protocol you unlock",
 ] as const;

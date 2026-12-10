@@ -48,7 +48,7 @@ export function storyForPack(pack: LandingPack): PackStory {
           "Lifetime unlock · one checkout",
           isLevel1
             ? "Unlock all or buy a single programme"
-            : "À la carte modules when you only need one",
+            : "Unlock individual modules when you only need one",
           "Matched to real operator execution — not guru theater",
         ],
     trustCards: [
@@ -73,7 +73,7 @@ export function storyForPack(pack: LandingPack): PackStory {
         ]
       : [
           "Lifetime access on full pack",
-          isLevel1 ? "Programmes available à la carte" : "Modules available à la carte",
+          isLevel1 ? "Programmes available individually" : "Modules available individually",
           "Own every protocol you unlock",
         ],
   };

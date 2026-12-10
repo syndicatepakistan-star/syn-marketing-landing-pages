@@ -102,8 +102,6 @@ export function DetailsModal({
           ) : null}
           <a
             href={unlockHref}
-            target="_blank"
-            rel="noopener noreferrer"
             className={cn(
               "inline-flex w-full items-center justify-center rounded-xl border border-emerald-300/90 px-4 py-3 font-black uppercase tracking-[0.14em]",
               "bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100",

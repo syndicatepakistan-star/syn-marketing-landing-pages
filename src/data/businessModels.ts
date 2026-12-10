@@ -65,7 +65,7 @@ export const BUSINESS_MODELS_PACK: LandingPack = {
   titleLines: ["11 Business", "Models"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/business-models-neon.webp",
-  checkoutUrl: syndicateUnlockUrl("level1_business_models"),
+  checkoutUrl: syndicateUnlockUrl("level1_business_models", "175"),
   programsUrl: "https://the-syndicate.com/programs",
   displayPrice: "$175",
   comparePrice: "$824",
@@ -84,7 +84,7 @@ export const BUSINESS_MODELS_PACK: LandingPack = {
   teaser:
     "Eleven real-world business model blueprints for building and monetising digital businesses — practical operator systems, not theory lectures.",
   detailDescription:
-    "These are independent businesses you own. Unlock all 11 Real World Business Models for $175 (was $824 if purchased separately) — or deploy a single model at $75: AI content, apps, web builds, eBooks, gaming, graphics, clothing, Python, blogging, and more.",
+    "These are independent businesses you own — AI content, apps, web builds, eBooks, gaming, graphics, clothing, Python, blogging, and more.",
   buildHighlights: BUSINESS_MODEL_ALL_PROGRAMMES,
   modules: buildModules({
     seeds: BUSINESS_MODEL_MODULES.map((m) => ({

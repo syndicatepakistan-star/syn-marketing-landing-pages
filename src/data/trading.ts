@@ -30,7 +30,7 @@ export const TRADING_PACK: LandingPack = {
   titleLines: ["Trading", "Technical", "Analysis"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/trading-neon.webp",
-  checkoutUrl: syndicateUnlockUrl("trading"),
+  checkoutUrl: syndicateUnlockUrl("trading_technical_analysis", "150"),
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$150",
   comparePrice: "$222",
@@ -54,7 +54,7 @@ export const TRADING_PACK: LandingPack = {
   teaser:
     "Reading live price charts without a structured framework often leads to emotional entries, premature exits, and avoidable capital loss. The Trading Advanced Technical Analysis Pack distills 53 progressive lessons into a cohesive, rule-based market methodology designed to take beginners from chart confusion to disciplined, objective execution.",
   detailDescription:
-    "Master candlestick price action, structural setups, and strict risk-to-reward across equities, forex, and crypto. Full pack $150 lifetime (compare $222) · Module sub-packs $99 each (4 modules). 23 strategies across patterns, setups, and execution.",
+    "Master candlestick price action, structural setups, and strict risk-to-reward across equities, forex, and crypto. 23 strategies across patterns, setups, and execution.",
   buildHighlights: TRADING_ALL_STRATEGIES,
   modules: buildModules({
     seeds: TRADING_MODULES.map((m) => ({
