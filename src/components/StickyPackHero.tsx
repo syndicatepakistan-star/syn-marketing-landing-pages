@@ -159,8 +159,8 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                         src={tile.icon}
                         alt=""
                         aria-hidden
-                        width={82}
-                        height={82}
+                        width={130}
+                        height={130}
                         className="hero-guarantee-icon object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.35)]"
                         decoding="async"
                         loading="lazy"

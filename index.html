@@ -37,25 +37,29 @@
     />
     <meta name="twitter:image" content="https://the-syndicate.com/favicon-192.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Critical local fonts (skip unused Google Fonts — page uses Thryon + CS Daine Mono) -->
     <link
       rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Syne:wght@500;600;700;800&display=swap"
+      href="/fonts/Thryon.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Syne:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
+      rel="preload"
+      href="/fonts/CSDaineMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Syne:wght@500;600;700;800&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- LCP hero thumb for default / AI Content Automation route -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/offers/ai-content-automation-neon-360w.webp"
+      type="image/webp"
+      imagesizes="(max-width: 639px) 92vw, (max-width: 1023px) 48vw, 36vw"
+    />
   </head>
   <body>
     <div id="root"></div>

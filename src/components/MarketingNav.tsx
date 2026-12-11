@@ -87,8 +87,8 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
                 src="/assets/logo-nav.webp"
                 alt="The Syndicate"
                 className="h-8 w-auto object-contain md:h-9"
-                width={148}
-                height={40}
+                width={199}
+                height={80}
                 decoding="async"
               />
             </a>
@@ -134,8 +134,8 @@ export function MarketingNav({ checkoutUrl }: { checkoutUrl: string }) {
                 src="/assets/logo-nav.webp"
                 alt="The Syndicate"
                 className="h-10 w-auto object-contain"
-                width={148}
-                height={40}
+                width={199}
+                height={80}
                 decoding="async"
               />
             </a>
