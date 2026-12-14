@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# ChannelCrawler / outreach data (keep out of GitHub)
+channelcrawler_pull.py
+channels.csv
+*crawler*.py
+**/channels.csv

@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STORY_LEFT_GUARANTEE_TILES } from "@/data/aiContentStory";
 import { storyForPack } from "@/data/packs";
 import type { LandingPack } from "@/data/packTypes";
 import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
-import { TRUSTED_OPERATORS } from "@/data/trustedOperators";
 import { PackHeroDescription } from "@/components/PackHeroDescription";
+import { SuccessStories } from "@/components/SuccessStories";
 import { WhatYouGetStats } from "@/components/WhatYouGetStats";
 import { packFullDescription } from "@/data/packFullDescriptions";
 import { cn } from "@/lib/cn";
@@ -29,6 +29,20 @@ const FOUNDER_AUDIT_CLIP_SLOTS = Array.from({ length: 10 }, (_, i) => ({
   n: i + 1,
   src: null as string | null,
 }));
+
+/** Neon palette for audit clip cards (mobile + desktop). */
+const CLIP_NEONS = [
+  { hex: "#22d3ee", rgb: "34,211,238" }, // cyan
+  { hex: "#f472b6", rgb: "244,114,182" }, // pink
+  { hex: "#f5c814", rgb: "245,200,20" }, // gold
+  { hex: "#c084fc", rgb: "192,132,252" }, // purple
+  { hex: "#fb923c", rgb: "251,146,60" }, // orange
+  { hex: "#34d399", rgb: "52,211,153" }, // green
+  { hex: "#60a5fa", rgb: "96,165,250" }, // blue
+  { hex: "#f87171", rgb: "248,113,113" }, // red
+  { hex: "#a3e635", rgb: "163,230,53" }, // lime
+  { hex: "#e879f9", rgb: "232,121,249" }, // fuchsia
+] as const;
 
 /**
  * Sticky PDP hero:
@@ -424,29 +438,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                 </div>
               </button>
 
-              <div className="rounded-2xl border border-white/15 bg-black/70 px-3 py-3.5 sm:px-4 sm:py-4">
-                <p className="text-center font-mono text-[10px] font-bold tracking-[0.22em] text-white/65 uppercase">
-                  Trusted by
-                </p>
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                  {TRUSTED_OPERATORS.map((person) => (
-                    <div
-                      key={person.src}
-                      className="h-[52px] w-[52px] overflow-hidden rounded-full border border-emerald-300/35 bg-black shadow-[0_0_14px_rgba(52,211,153,0.2)] ring-2 ring-black sm:h-[58px] sm:w-[58px]"
-                    >
-                      <img
-                        src={person.src}
-                        alt={person.alt}
-                        width={128}
-                        height={128}
-                        className="h-full w-full object-cover object-center"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <SuccessStories />
 
               <a
                 href={plan === "full" ? pack.checkoutUrl : "#modules"}
@@ -460,38 +452,49 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                   1 on 1 Audit Clips with Founder
                 </h2>
                 <div
-                  className="mt-4 -mx-1 flex gap-3 overflow-x-auto px-1 pb-2 scroll-smooth snap-x snap-mandatory [scrollbar-width:thin]"
+                  className="mt-4 flex w-full gap-3 overflow-x-auto pb-2 scroll-smooth snap-x snap-mandatory [scrollbar-width:thin]"
                   role="list"
                   aria-label="1 on 1 audit clips with founder"
                 >
-                  {FOUNDER_AUDIT_CLIP_SLOTS.map((slot) => (
-                    <div
-                      key={slot.id}
-                      role="listitem"
-                      className="snap-start shrink-0 w-[9.5rem] sm:w-[10.5rem]"
-                    >
-                      <div className="relative aspect-[9/16] overflow-hidden rounded-xl border border-white/15 bg-black/80">
-                        {slot.src ? (
-                          <video
-                            src={slot.src}
-                            className="h-full w-full object-cover"
-                            controls
-                            playsInline
-                            preload="metadata"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center">
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white/70">
-                              ▶
-                            </span>
-                            <span className="font-mono text-[10px] tracking-[0.12em] text-white/65 uppercase">
-                              Clip {slot.n}
-                            </span>
-                          </div>
-                        )}
+                  {FOUNDER_AUDIT_CLIP_SLOTS.map((slot, i) => {
+                    const neon = CLIP_NEONS[i % CLIP_NEONS.length];
+                    return (
+                      <div
+                        key={slot.id}
+                        role="listitem"
+                        className="snap-start w-[calc(50%-0.375rem)] shrink-0 basis-[calc(50%-0.375rem)] sm:w-[10.5rem] sm:basis-[10.5rem] lg:w-[11.25rem] lg:basis-[11.25rem]"
+                      >
+                        <div
+                          className="founder-audit-clip relative aspect-[9/16] overflow-hidden rounded-xl border bg-black/80"
+                          style={
+                            {
+                              "--clip-neon": neon.hex,
+                              "--clip-neon-rgb": neon.rgb,
+                            } as CSSProperties
+                          }
+                        >
+                          {slot.src ? (
+                            <video
+                              src={slot.src}
+                              className="h-full w-full object-cover"
+                              controls
+                              playsInline
+                              preload="metadata"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center">
+                              <span className="founder-audit-clip-play flex h-10 w-10 items-center justify-center rounded-full border text-white">
+                                ▶
+                              </span>
+                              <span className="founder-audit-clip-label font-mono text-[10px] tracking-[0.12em] uppercase">
+                                Clip {slot.n}
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

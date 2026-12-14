@@ -87,6 +87,26 @@
   height: clamp(2.75rem, 18cqi, 5.125rem);
 }
 
+/* Founder audit clips — multicolor neon on mobile + desktop */
+.founder-audit-clip {
+  border-color: color-mix(in srgb, var(--clip-neon) 55%, transparent);
+  box-shadow:
+    0 0 18px rgb(var(--clip-neon-rgb) / 0.42),
+    0 0 36px rgb(var(--clip-neon-rgb) / 0.22),
+    inset 0 0 0 1px color-mix(in srgb, var(--clip-neon) 28%, transparent);
+}
+
+.founder-audit-clip-play {
+  border-color: color-mix(in srgb, var(--clip-neon) 50%, transparent);
+  color: color-mix(in srgb, var(--clip-neon) 92%, white);
+  box-shadow: 0 0 14px rgb(var(--clip-neon-rgb) / 0.45);
+}
+
+.founder-audit-clip-label {
+  color: color-mix(in srgb, var(--clip-neon) 85%, white);
+  filter: drop-shadow(0 0 8px rgb(var(--clip-neon-rgb) / 0.55));
+}
+
 html,
 body,
 #root {
