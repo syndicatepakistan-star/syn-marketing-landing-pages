@@ -16,9 +16,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@dashboard/*": ["../Frontend-Dashboard/src/*"]
+      "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "../Frontend-Dashboard/src/data/*ProgramDescriptions.ts"]
+  "include": ["src"]
 }

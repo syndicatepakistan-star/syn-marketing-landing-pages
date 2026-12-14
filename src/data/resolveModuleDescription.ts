@@ -1,15 +1,16 @@
 /**
  * Resolve the same curated module details copy used on the-syndicate.com.
- * Imports Frontend-Dashboard description modules via the `@dashboard` alias.
+ * Vendored from Frontend-Dashboard into `src/data/vaultDescriptions` so
+ * production builds do not depend on a sibling Frontend-Dashboard checkout.
  */
-import { curatedAgenticAiDescription } from "@dashboard/data/agenticAiVaultProgramDescriptions";
-import { curatedAiContentDescription } from "@dashboard/data/aiContentVaultProgramDescriptions";
-import { curatedBusinessModelDescription } from "@dashboard/data/businessModelProgramDescriptions";
-import { curatedBusinessPsychologyDescription } from "@dashboard/data/businessPsychologyProgramDescriptions";
-import { curatedTradingScalpelDescription } from "@dashboard/data/tradingScalpelProgramDescriptions";
-import { curatedTradingSecretsDescription } from "@dashboard/data/tradingSecretsProgramDescriptions";
-import { curatedTradingSetupsDescription } from "@dashboard/data/tradingSetupsProgramDescriptions";
-import { curatedTradingStrategiesDescription } from "@dashboard/data/tradingStrategiesProgramDescriptions";
+import { curatedAgenticAiDescription } from "@/data/vaultDescriptions/agenticAiVaultProgramDescriptions";
+import { curatedAiContentDescription } from "@/data/vaultDescriptions/aiContentVaultProgramDescriptions";
+import { curatedBusinessModelDescription } from "@/data/vaultDescriptions/businessModelProgramDescriptions";
+import { curatedBusinessPsychologyDescription } from "@/data/vaultDescriptions/businessPsychologyProgramDescriptions";
+import { curatedTradingScalpelDescription } from "@/data/vaultDescriptions/tradingScalpelProgramDescriptions";
+import { curatedTradingSecretsDescription } from "@/data/vaultDescriptions/tradingSecretsProgramDescriptions";
+import { curatedTradingSetupsDescription } from "@/data/vaultDescriptions/tradingSetupsProgramDescriptions";
+import { curatedTradingStrategiesDescription } from "@/data/vaultDescriptions/tradingStrategiesProgramDescriptions";
 import { extractProgrammeIntroductionTeaser } from "@/lib/structuredDescription";
 
 function canonicalizeSlug(raw: string): string {
