@@ -1,4 +1,8 @@
 import { resolveModuleCardStats } from "@/data/videoDurations";
+import {
+  resolveModuleDetailDescription,
+  resolveModuleTeaser,
+} from "@/data/resolveModuleDescription";
 
 export type LandingModule = {
   title: string;
@@ -7,7 +11,10 @@ export type LandingModule = {
   unitPrice: string;
   comparePrice: string;
   unlockUrl: string;
+  /** Short card summary (programme introduction teaser). */
   teaser: string;
+  /** Full structured details copy (same as the-syndicate.com module Details). */
+  detailDescription: string;
   /** Single-lesson modules — rounded length (e.g. "~48 min", "3h"). */
   videoLength?: string;
   /** Multi-lesson modules / Level 1 — video count. */
@@ -99,6 +106,9 @@ export function buildModules(opts: {
 }): LandingModule[] {
   return opts.seeds.map((seed) => {
     const stats = resolveModuleCardStats(seed.slug);
+    const fallbackTeaser = `${seed.title} — ${opts.teaserSuffix}`;
+    const detailDescription =
+      resolveModuleDetailDescription(seed.slug, seed.title) ?? fallbackTeaser;
     return {
       title: seed.title,
       slug: seed.slug,
@@ -106,7 +116,8 @@ export function buildModules(opts: {
       unitPrice: seed.unitPrice ?? opts.unitPrice,
       comparePrice: seed.comparePrice ?? opts.comparePrice,
       unlockUrl: syndicateUnlockUrl(seed.slug, seed.unitPrice ?? opts.unitPrice),
-      teaser: `${seed.title} — ${opts.teaserSuffix}`,
+      teaser: resolveModuleTeaser(seed.slug, seed.title, fallbackTeaser),
+      detailDescription,
       ...stats,
     };
   });

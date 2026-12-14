@@ -79,7 +79,6 @@ export function PackOfferCard() {
         title={pack.title}
         description={pack.detailDescription}
         features={pack.modules.map((m) => m.title)}
-        imageSrc={pack.heroImage}
         price={pack.displayPrice}
         comparePrice={pack.comparePrice}
         unlockHref={pack.checkoutUrl}

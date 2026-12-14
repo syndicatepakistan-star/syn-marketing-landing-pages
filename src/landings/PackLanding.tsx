@@ -74,7 +74,11 @@ export function PackLanding({ pack }: { pack: LandingPack }) {
           <div className="grid w-full grid-cols-1 items-stretch gap-5 overflow-visible sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3 lg:gap-10">
             {pack.modules.map((mod, i) => (
               <div key={mod.slug} className="min-h-0">
-                <ModuleOfferCard module={mod} index={i} />
+                <ModuleOfferCard
+                  module={mod}
+                  index={i}
+                  detailsImageSrc={pack.plan === "bundle" ? pack.heroImage : undefined}
+                />
               </div>
             ))}
           </div>

@@ -9,6 +9,8 @@ import { moduleImageSources } from "@/lib/moduleImage";
 type Props = {
   module: LandingModule;
   index: number;
+  /** Optional Details modal banner (e.g. Money Mastery pack art). Omit to hide header image. */
+  detailsImageSrc?: string;
 };
 
 /** Matches Frontend-Dashboard `VAULT_SUB_COURSE_NEON_ACCENTS` + PlanOfferCard themes. */
@@ -107,7 +109,7 @@ const MODULE_THEMES = [
  * Module card chrome matching Frontend-Dashboard PlanOfferCard (`size="module"`).
  * Neon title art lives inside the thumbnail image (same as main site).
  */
-export function ModuleOfferCard({ module, index }: Props) {
+export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const showDemo = hasDemo(module.slug);
   const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
@@ -281,8 +283,8 @@ export function ModuleOfferCard({ module, index }: Props) {
         open={detailsOpen}
         onClose={() => setDetailsOpen(false)}
         title={module.title}
-        description={module.teaser}
-        imageSrc={module.image}
+        description={module.detailDescription || module.teaser}
+        imageSrc={detailsImageSrc}
         price={module.unitPrice}
         comparePrice={module.comparePrice}
         unlockHref={module.unlockUrl}
