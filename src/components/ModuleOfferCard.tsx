@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import type { LandingModule } from "@/data/packTypes";
 import { DemoWatchButton } from "@/components/DemoWatchButton";
 import { DetailsModal } from "@/components/DetailsModal";
-import { hasDemo, resolveDemoSources } from "@/data/demoLinks";
-import { warmDemoUrl } from "@/lib/warmDemo";
+import { hasDemo } from "@/data/demoLinks";
 import { moduleImageSources } from "@/lib/moduleImage";
 
 type Props = {
@@ -110,39 +109,10 @@ const MODULE_THEMES = [
  */
 export function ModuleOfferCard({ module, index }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const cardRef = useRef<HTMLElement>(null);
   const showDemo = hasDemo(module.slug);
   const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
   const showCompare = Boolean(module.comparePrice && module.comparePrice !== "—");
   const thumb = moduleImageSources(module.image);
-
-  // Warm CDN when the module card scrolls into view (cuts first-play cold start).
-  useEffect(() => {
-    if (!showDemo) return;
-    const node = cardRef.current;
-    if (!node) return;
-
-    const warm = () => {
-      for (const url of resolveDemoSources(module.slug)) warmDemoUrl(url);
-    };
-
-    if (!("IntersectionObserver" in window)) {
-      warm();
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          warm();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px", threshold: 0.05 },
-    );
-    io.observe(node);
-    return () => io.disconnect();
-  }, [module.slug, showDemo]);
 
   const shellStyle = {
     "--poc-border": theme.border,
@@ -154,7 +124,6 @@ export function ModuleOfferCard({ module, index }: Props) {
   return (
     <>
       <article
-        ref={cardRef}
         className="group/card relative z-[1] mx-auto flex h-full w-full min-h-0 flex-col hover:z-[10] focus-within:z-[10]"
       >
         <div

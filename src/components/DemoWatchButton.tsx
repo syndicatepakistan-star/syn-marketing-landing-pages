@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import type HlsType from "hls.js";
 import { cn } from "@/lib/cn";
 import { resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
-import { clearWarmMark, isHlsUrl, probeDemoUrl, warmDemoUrl } from "@/lib/warmDemo";
+import { clearWarmMark, isHlsUrl, warmDemoUrl } from "@/lib/warmDemo";
 
 type Props = {
   plan: string;
@@ -37,17 +37,8 @@ function wait(ms: number) {
   });
 }
 
-async function pickBestDemoUrl(candidates: string[]): Promise<string | null> {
-  if (!candidates.length) return null;
-  if (candidates.length === 1) return candidates[0]!;
-
-  // Prefer a working HLS sibling when present on the CDN.
-  for (const url of candidates) {
-    if (!isHlsUrl(url)) continue;
-    if (await probeDemoUrl(url)) return url;
-  }
-
-  return candidates.find((u) => !isHlsUrl(u)) ?? candidates[0] ?? null;
+function pickBestDemoUrl(candidates: string[]): string | null {
+  return candidates[0] ?? null;
 }
 
 export function DemoWatchButton({ plan, compact = false, className }: Props) {
@@ -296,11 +287,8 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
 
       setLoadError(false);
       setIsLoading(true);
-      setStatusHint("Checking CDN for fastest stream…");
 
-      const demoUrl = await pickBestDemoUrl(candidates);
-      if (cancelled || loadGenRef.current !== gen) return;
-
+      const demoUrl = pickBestDemoUrl(candidates);
       if (!demoUrl) {
         setIsLoading(false);
         setLoadError(true);
@@ -308,11 +296,10 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
       }
 
       setActiveUrl(demoUrl);
-      warmDemoUrl(demoUrl);
       setStatusHint(
         isHlsUrl(demoUrl)
           ? "Loading HLS stream…"
-          : "Warming CDN… first play can take 10–30 seconds",
+          : "Loading large demo from origin… please wait",
       );
 
       for (let i = 0; i < MAX_ATTEMPTS; i++) {
@@ -476,8 +463,8 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                         Demo failed to load
                       </p>
                       <p className="max-w-sm font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/50">
-                        CDN connection reset while warming a large file. Wait a few seconds, then try
-                        again — or open the file directly.
+                        Cloudflare is not caching these demos (CF-Cache-Status: DYNAMIC), so every play
+                        pulls a large MP4 from origin and often resets. Wait, retry, or open directly.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         <button

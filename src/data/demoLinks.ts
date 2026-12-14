@@ -128,20 +128,14 @@ export function resolveDemoUrl(plan: string): string | null {
 
 /**
  * Candidate URLs for a module demo.
- * Order: existing HLS → derived HLS sibling → MP4 (player probes before use).
+ * Only returns real configured paths (no speculative HLS probes — those
+ * hammer Cloudflare with failing HEAD requests and worsen connection resets).
  */
 export function resolveDemoSources(plan: string): string[] {
   const key = MODULE_DEMO_OBJECT_KEYS[plan];
   if (!key) return [];
-
   const primary = publicDemoObjectUrl(key);
-  if (!primary) return [];
-
-  if (/\.m3u8$/i.test(key)) return [primary];
-
-  const hlsKey = hlsObjectKeyFromMp4(key);
-  const hlsUrl = hlsKey ? publicDemoObjectUrl(hlsKey) : "";
-  return hlsUrl ? [hlsUrl, primary] : [primary];
+  return primary ? [primary] : [];
 }
 
 export function hasDemo(plan: string): boolean {
