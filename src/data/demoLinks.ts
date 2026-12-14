@@ -94,7 +94,7 @@ const MODULE_DEMO_OBJECT_KEYS: Record<string, string> = {
   "level1-psych-05": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/3.2 - Secret to Transformation_converted.mp4`,
   "level1-psych-06": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.1 - Compound effect_converted.mp4`,
   "level1-psych-07": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Micro Business protocol_converted.mp4`,
-  "level1-psych-08": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.1 Mastering Risk_converted.mp4.mp4`,
+  "level1-psych-08": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/4.1 Mastering Risk_converted.mp4`,
   "level1-psych-09": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/03  - Businesswar fare_converted.mp4`,
   "level1-psych-10": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Business Rules_converted.mp4`,
   "level1-psych-11": `${BUSINESS_PSYCHOLOGY_TRAILER_DIR}/Money Philosophy_converted.mp4`,
@@ -110,12 +110,45 @@ export function publicDemoObjectUrl(objectKey: string): string {
   return `${DEMO_CDN_BASE}/${encoded}`;
 }
 
+/** If an MP4 later gets an HLS folder upload, prefer `Name/index.m3u8`. */
+export function hlsObjectKeyFromMp4(objectKey: string): string | null {
+  const key = objectKey.replace(/^\/+/, "").trim();
+  if (!key || /\.m3u8$/i.test(key)) return null;
+  if (!/\.mp4$/i.test(key)) return null;
+  const withoutExt = key.replace(/_converted\.mp4$/i, "").replace(/\.mp4$/i, "");
+  if (!withoutExt || withoutExt === key) return null;
+  return `${withoutExt}/index.m3u8`;
+}
+
 export function resolveDemoUrl(plan: string): string | null {
   const key = MODULE_DEMO_OBJECT_KEYS[plan];
   if (!key) return null;
   return publicDemoObjectUrl(key) || null;
 }
 
+/**
+ * Candidate URLs for a module demo.
+ * Order: existing HLS → derived HLS sibling → MP4 (player probes before use).
+ */
+export function resolveDemoSources(plan: string): string[] {
+  const key = MODULE_DEMO_OBJECT_KEYS[plan];
+  if (!key) return [];
+
+  const primary = publicDemoObjectUrl(key);
+  if (!primary) return [];
+
+  if (/\.m3u8$/i.test(key)) return [primary];
+
+  const hlsKey = hlsObjectKeyFromMp4(key);
+  const hlsUrl = hlsKey ? publicDemoObjectUrl(hlsKey) : "";
+  return hlsUrl ? [hlsUrl, primary] : [primary];
+}
+
 export function hasDemo(plan: string): boolean {
   return Boolean(resolveDemoUrl(plan));
+}
+
+/** All configured demo object keys (for warm scripts / ops). */
+export function allDemoObjectKeys(): string[] {
+  return Object.values(MODULE_DEMO_OBJECT_KEYS);
 }

@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type HlsType from "hls.js";
 import { cn } from "@/lib/cn";
-import { resolveDemoUrl } from "@/data/demoLinks";
+import { resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
+import { clearWarmMark, isHlsUrl, probeDemoUrl, warmDemoUrl } from "@/lib/warmDemo";
 
 type Props = {
   plan: string;
@@ -10,13 +11,13 @@ type Props = {
   className?: string;
 };
 
-const MAX_ATTEMPTS = 4;
-const RETRY_DELAYS_MS = [800, 1600, 2800, 4000] as const;
-const ATTEMPT_TIMEOUT_MS = 20000;
-
-function isHlsUrl(url: string) {
-  return /\.m3u8($|\?)/i.test(url);
-}
+/** Cold CDN MP4s often need 5–20s before first bytes — be patient on attempt 1. */
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [2500, 5000] as const;
+const FIRST_ATTEMPT_TIMEOUT_MS = 60000;
+const RETRY_ATTEMPT_TIMEOUT_MS = 35000;
+/** If bytes are still arriving, keep waiting instead of failing early. */
+const STALL_TIMEOUT_MS = 25000;
 
 /** Real Apple Safari/iOS only — Chrome device-mode UA often fakes HLS support. */
 function canUseNativeHls(video: HTMLVideoElement) {
@@ -36,14 +37,30 @@ function wait(ms: number) {
   });
 }
 
+async function pickBestDemoUrl(candidates: string[]): Promise<string | null> {
+  if (!candidates.length) return null;
+  if (candidates.length === 1) return candidates[0]!;
+
+  // Prefer a working HLS sibling when present on the CDN.
+  for (const url of candidates) {
+    if (!isHlsUrl(url)) continue;
+    if (await probeDemoUrl(url)) return url;
+  }
+
+  return candidates.find((u) => !isHlsUrl(u)) ?? candidates[0] ?? null;
+}
+
 export function DemoWatchButton({ plan, compact = false, className }: Props) {
   const titleId = useId();
-  const demoUrl = resolveDemoUrl(plan);
+  const fallbackUrl = resolveDemoUrl(plan);
+  const candidates = useMemo(() => resolveDemoSources(plan), [plan]);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [statusHint, setStatusHint] = useState("Connecting to CDN…");
+  const [activeUrl, setActiveUrl] = useState<string | null>(fallbackUrl);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<HlsType | null>(null);
   const loadGenRef = useRef(0);
@@ -66,7 +83,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
   }, [open]);
 
   useEffect(() => {
-    if (!open || !demoUrl) {
+    if (!open || !candidates.length) {
       loadGenRef.current += 1;
       if (hlsRef.current) {
         hlsRef.current.destroy();
@@ -85,6 +102,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
       setLoadError(false);
       setIsLoading(false);
       setAttempt(0);
+      setStatusHint("Connecting to CDN…");
       return;
     }
 
@@ -113,6 +131,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
       destroyHls();
 
       if (!isHlsUrl(url)) {
+        el.preload = "auto";
         el.src = url;
         el.load();
         return "mp4" as const;
@@ -135,9 +154,11 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
         enableWorker: true,
         lowLatencyMode: false,
         maxBufferLength: 30,
-        fragLoadingMaxRetry: 4,
-        manifestLoadingMaxRetry: 4,
-        levelLoadingMaxRetry: 3,
+        fragLoadingMaxRetry: 6,
+        manifestLoadingMaxRetry: 6,
+        levelLoadingMaxRetry: 4,
+        fragLoadingRetryDelay: 1200,
+        manifestLoadingRetryDelay: 1200,
       });
       hlsRef.current = hls;
       hls.loadSource(url);
@@ -145,27 +166,66 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
       return "hlsjs" as const;
     };
 
-    const attemptLoad = async (el: HTMLVideoElement, url: string) => {
+    const attemptLoad = async (el: HTMLVideoElement, url: string, attemptIndex: number) => {
       let settled = false;
+      const hardTimeout =
+        attemptIndex === 0 ? FIRST_ATTEMPT_TIMEOUT_MS : RETRY_ATTEMPT_TIMEOUT_MS;
 
       return new Promise<boolean>((resolve) => {
+        let lastProgressAt = Date.now();
+        let hardTimer = 0;
+        let stallTimer = 0;
+
+        const cleanup = () => {
+          window.clearTimeout(hardTimer);
+          window.clearTimeout(stallTimer);
+          el.removeEventListener("loadedmetadata", onMetadata);
+          el.removeEventListener("loadeddata", onReady);
+          el.removeEventListener("canplay", onReady);
+          el.removeEventListener("progress", onProgress);
+          el.removeEventListener("error", onMediaError);
+        };
+
         const finish = (success: boolean) => {
           if (settled || cancelled || loadGenRef.current !== gen) return;
           settled = true;
-          window.clearTimeout(timer);
-          el.removeEventListener("loadeddata", onReady);
-          el.removeEventListener("canplay", onReady);
-          el.removeEventListener("error", onMediaError);
+          cleanup();
           resolve(success);
+        };
+
+        const armStallWatch = () => {
+          window.clearTimeout(stallTimer);
+          stallTimer = window.setTimeout(() => {
+            if (Date.now() - lastProgressAt < STALL_TIMEOUT_MS - 500) {
+              armStallWatch();
+              return;
+            }
+            finish(false);
+          }, STALL_TIMEOUT_MS);
+        };
+
+        const onProgress = () => {
+          lastProgressAt = Date.now();
+          setStatusHint("Downloading demo from CDN… first play can be slow");
+          armStallWatch();
+        };
+
+        const onMetadata = () => {
+          lastProgressAt = Date.now();
+          setStatusHint("Buffering… almost ready");
+          armStallWatch();
         };
 
         const onReady = () => finish(true);
         const onMediaError = () => finish(false);
 
-        const timer = window.setTimeout(() => finish(false), ATTEMPT_TIMEOUT_MS);
+        hardTimer = window.setTimeout(() => finish(false), hardTimeout);
+        armStallWatch();
 
+        el.addEventListener("loadedmetadata", onMetadata);
         el.addEventListener("loadeddata", onReady);
         el.addEventListener("canplay", onReady);
+        el.addEventListener("progress", onProgress);
         el.addEventListener("error", onMediaError);
 
         void (async () => {
@@ -179,16 +239,25 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
             if (mode === "hlsjs" && hlsRef.current) {
               const { default: Hls } = await import("hls.js");
               const hls = hlsRef.current;
-              // Media element error is noisy under hls.js — ignore it.
               el.removeEventListener("error", onMediaError);
 
-              hls.on(Hls.Events.MANIFEST_PARSED, () => finish(true));
+              hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                lastProgressAt = Date.now();
+                setStatusHint("Playlist ready — buffering…");
+                armStallWatch();
+              });
               hls.on(Hls.Events.FRAG_LOADED, () => finish(true));
               hls.on(Hls.Events.ERROR, (_evt, data) => {
-                if (!data.fatal) return;
+                if (!data.fatal) {
+                  lastProgressAt = Date.now();
+                  return;
+                }
                 if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
                   try {
+                    setStatusHint("CDN glitch — retrying stream…");
                     hls.startLoad();
+                    lastProgressAt = Date.now();
+                    armStallWatch();
                     return;
                   } catch {
                     /* ignore */
@@ -197,6 +266,8 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                 if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
                   try {
                     hls.recoverMediaError();
+                    lastProgressAt = Date.now();
+                    armStallWatch();
                     return;
                   } catch {
                     /* ignore */
@@ -225,14 +296,35 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
 
       setLoadError(false);
       setIsLoading(true);
+      setStatusHint("Checking CDN for fastest stream…");
+
+      const demoUrl = await pickBestDemoUrl(candidates);
+      if (cancelled || loadGenRef.current !== gen) return;
+
+      if (!demoUrl) {
+        setIsLoading(false);
+        setLoadError(true);
+        return;
+      }
+
+      setActiveUrl(demoUrl);
+      warmDemoUrl(demoUrl);
+      setStatusHint(
+        isHlsUrl(demoUrl)
+          ? "Loading HLS stream…"
+          : "Warming CDN… first play can take 10–30 seconds",
+      );
 
       for (let i = 0; i < MAX_ATTEMPTS; i++) {
         if (cancelled || loadGenRef.current !== gen) return;
         setAttempt(i + 1);
 
-        if (i > 0) clearMedia(el);
+        if (i > 0) {
+          clearMedia(el);
+          setStatusHint(`Retrying CDN connection (${i + 1}/${MAX_ATTEMPTS})…`);
+        }
 
-        const ok = await attemptLoad(el, demoUrl);
+        const ok = await attemptLoad(el, demoUrl, i);
         if (cancelled || loadGenRef.current !== gen) return;
 
         if (ok) {
@@ -242,8 +334,27 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
           return;
         }
 
+        // If HLS failed, fall back to MP4 once.
+        if (i === 0 && isHlsUrl(demoUrl)) {
+          const mp4 = candidates.find((u) => !isHlsUrl(u));
+          if (mp4 && mp4 !== demoUrl) {
+            setActiveUrl(mp4);
+            warmDemoUrl(mp4);
+            clearMedia(el);
+            setStatusHint("HLS unavailable — falling back to MP4…");
+            const okMp4 = await attemptLoad(el, mp4, 0);
+            if (cancelled || loadGenRef.current !== gen) return;
+            if (okMp4) {
+              setIsLoading(false);
+              setLoadError(false);
+              void el.play().catch(() => undefined);
+              return;
+            }
+          }
+        }
+
         if (i < MAX_ATTEMPTS - 1) {
-          await wait(RETRY_DELAYS_MS[i] ?? 2000);
+          await wait(RETRY_DELAYS_MS[i] ?? 3000);
         }
       }
 
@@ -256,11 +367,8 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
 
     return () => {
       cancelled = true;
-      // Intentionally do not abort the network here — aborting is what produced
-      // "Provisional headers" failures on first open (StrictMode / remount).
-      // Teardown happens when open becomes false.
     };
-  }, [open, demoUrl]);
+  }, [open, candidates]);
 
   useEffect(() => {
     return () => {
@@ -271,20 +379,31 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
     };
   }, []);
 
+  const warmAll = () => {
+    for (const url of candidates) warmDemoUrl(url);
+  };
+
   const retryManual = () => {
     setLoadError(false);
     setAttempt(0);
     setOpen(false);
-    window.setTimeout(() => setOpen(true), 50);
+    for (const url of candidates) clearWarmMark(url);
+    warmAll();
+    window.setTimeout(() => setOpen(true), 80);
   };
 
-  if (!demoUrl) return null;
+  if (!fallbackUrl && !candidates.length) return null;
+
+  const openUrl = activeUrl ?? fallbackUrl ?? candidates[0] ?? "#";
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
+        onPointerEnter={warmAll}
+        onFocus={warmAll}
+        onTouchStart={warmAll}
         className={cn(
           "inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-white/35 bg-white/5 font-mono font-black uppercase text-white transition hover:border-white/55 hover:bg-white/10",
           compact
@@ -333,13 +452,16 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                     ref={videoRef}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     className="h-full w-full"
                   />
                   {isLoading && !loadError ? (
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center">
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-white/85">
-                        Loading demo…
+                        {statusHint}
+                      </p>
+                      <p className="max-w-sm font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/50">
+                        Large demos can take 10–30s on first open while Cloudflare warms the file.
                       </p>
                       {attempt > 1 ? (
                         <p className="font-mono text-[10px] tracking-[0.08em] text-white/55">
@@ -354,7 +476,8 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                         Demo failed to load
                       </p>
                       <p className="max-w-sm font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/50">
-                        CDN may still be warming this file. Wait a moment, then try again.
+                        CDN connection reset while warming a large file. Wait a few seconds, then try
+                        again — or open the file directly.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         <button
@@ -365,7 +488,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                           Try again
                         </button>
                         <a
-                          href={demoUrl}
+                          href={openUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/35 bg-white/10 px-3 py-2 font-mono text-[11px] font-black uppercase tracking-[0.12em] text-white hover:border-white/55"
