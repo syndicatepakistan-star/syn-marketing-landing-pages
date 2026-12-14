@@ -1,4 +1,13 @@
-/** Public demo CDN — mirrored from Frontend-Dashboard packDemoLinks. */
+/**
+ * PUBLIC demo CDN — mirrored from Frontend-Dashboard `packDemoLinks.ts`.
+ *
+ * Architecture (from Frontend-Dashboard):
+ * - Public demos: R2 bucket `syn-demos` → https://cdn.the-syndicate.com  (direct URLs)
+ * - Private Stream: R2 `syn-bucket` → Django signed playback → Next `/api/streaming/*`
+ *
+ * Private is stable because media is proxied/signed after auth.
+ * Public can cold-reset on first hit — player warms TLS before attach.
+ */
 export const DEMO_CDN_BASE = "https://cdn.the-syndicate.com";
 
 const AGENTIC_TRAILER_DIR = "Programs Demos/Ai Automation Trailer";

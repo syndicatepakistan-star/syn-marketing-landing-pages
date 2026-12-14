@@ -1,48 +1,109 @@
-/** Light CDN warm helpers — avoid flooding origin with HEAD/Range storms. */
-
-const warmedUrls = new Set<string>();
+/**
+ * Public demo CDN warm helpers.
+ *
+ * First in-page plays on cdn.the-syndicate.com often hit ERR_CONNECTION_RESET
+ * until the browser's TLS/connection to the CDN is warmed (same as opening
+ * the URL in a new tab, then reloading).
+ *
+ * Backend health-checks cannot fix this — only the user's browser can warm
+ * its own path to the CDN. We probe with a disposable <video> so we do not
+ * depend on CDN CORS for fetch().
+ */
 
 export function isHlsUrl(url: string) {
   return /\.m3u8($|\?)/i.test(url);
 }
 
+const warmedOk = new Set<string>();
+const inFlight = new Map<string, Promise<boolean>>();
+
+export function isDemoWarmed(url: string) {
+  return warmedOk.has(url);
+}
+
+function probeOnce(url: string, timeoutMs: number): Promise<boolean> {
+  if (!url || typeof document === "undefined") return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    const probe = document.createElement("video");
+    probe.preload = "auto";
+    probe.muted = true;
+    probe.playsInline = true;
+    probe.setAttribute("aria-hidden", "true");
+    // Keep off-layout; some browsers are flaky with detached media probes.
+    probe.style.cssText =
+      "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    document.body.appendChild(probe);
+
+    let settled = false;
+    const done = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      probe.removeAttribute("src");
+      try {
+        probe.load();
+      } catch {
+        /* ignore */
+      }
+      probe.remove();
+      resolve(ok);
+    };
+
+    probe.addEventListener("loadeddata", () => done(true), { once: true });
+    probe.addEventListener("loadedmetadata", () => done(true), { once: true });
+    probe.addEventListener("canplay", () => done(true), { once: true });
+    probe.addEventListener("error", () => done(false), { once: true });
+    window.setTimeout(() => done(false), timeoutMs);
+    probe.src = url;
+  });
+}
+
 /**
- * Soft-warm only. Uses a tiny ranged GET for MP4 / full GET for tiny HLS playlists.
- * Do not call this for every card on the page — only on intentional hover/open.
+ * Warm CDN/TLS for one demo URL. Retries on failure (first-hit reset pattern).
+ * Resolves true when the browser successfully read metadata at least once.
  */
-export function warmDemoUrl(url: string) {
-  if (!url || warmedUrls.has(url)) return;
-  warmedUrls.add(url);
+export async function warmDemoUrl(
+  url: string,
+  timeoutMs = 2500,
+  maxAttempts = 3,
+): Promise<boolean> {
+  if (!url || typeof document === "undefined") return false;
+  if (warmedOk.has(url)) return true;
 
-  try {
-    if (isHlsUrl(url)) {
-      void fetch(url, {
-        method: "GET",
-        mode: "cors",
-        credentials: "omit",
-        cache: "default",
-      }).catch(() => undefined);
-      return;
+  const existing = inFlight.get(url);
+  if (existing) return existing;
+
+  const run = (async () => {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const ok = await probeOnce(url, timeoutMs);
+      if (ok) {
+        warmedOk.add(url);
+        return true;
+      }
+      // Brief gap — mirrors manual reload that usually succeeds next try.
+      await new Promise((r) => window.setTimeout(r, 400 + attempt * 500));
     }
+    return warmedOk.has(url);
+  })();
 
-    // 64KB is enough to open the TCP/TLS path without downloading a 200MB file.
-    void fetch(url, {
-      method: "GET",
-      mode: "cors",
-      credentials: "omit",
-      headers: { Range: "bytes=0-65535" },
-      cache: "default",
-    }).catch(() => undefined);
-  } catch {
-    /* ignore */
+  inFlight.set(url, run);
+  try {
+    return await run;
+  } finally {
+    inFlight.delete(url);
   }
 }
 
-export function clearWarmMark(url: string) {
-  warmedUrls.delete(url);
+/** Fire-and-forget pre-warm used before the user clicks Watch Demo. */
+export function prewarmDemoUrl(url: string) {
+  if (!url || warmedOk.has(url) || inFlight.has(url)) return;
+  void warmDemoUrl(url, 2800, 4);
 }
 
-/** @deprecated Kept for callers; probing missing HLS URLs caused reset spam. */
-export async function probeDemoUrl(_url: string, _timeoutMs = 8000): Promise<boolean> {
-  return false;
+export function clearWarmMark(url?: string) {
+  if (!url) {
+    warmedOk.clear();
+    return;
+  }
+  warmedOk.delete(url);
 }

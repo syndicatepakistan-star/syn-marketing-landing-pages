@@ -1,9 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type HlsType from "hls.js";
 import { cn } from "@/lib/cn";
 import { resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
-import { clearWarmMark, isHlsUrl, warmDemoUrl } from "@/lib/warmDemo";
+import { isDemoWarmed, isHlsUrl, prewarmDemoUrl, warmDemoUrl } from "@/lib/warmDemo";
 
 type Props = {
   plan: string;
@@ -11,13 +11,15 @@ type Props = {
   className?: string;
 };
 
-/** Cold CDN MP4s often need 5–20s before first bytes — be patient on attempt 1. */
-const MAX_ATTEMPTS = 3;
-const RETRY_DELAYS_MS = [2500, 5000] as const;
-const FIRST_ATTEMPT_TIMEOUT_MS = 60000;
-const RETRY_ATTEMPT_TIMEOUT_MS = 35000;
-/** If bytes are still arriving, keep waiting instead of failing early. */
-const STALL_TIMEOUT_MS = 25000;
+/**
+ * Public demo player — aligned with Frontend-Dashboard PackDemoWatchButton.
+ *
+ * Private Stream videos are stable because they go through Django signed
+ * playback + Next `/api/streaming` proxy (syn-bucket). Public demos hit
+ * R2 `syn-demos` → cdn.the-syndicate.com directly, which often resets the
+ * first connection. We warm TLS with a disposable <video>, then attach,
+ * then auto-retry once (same pattern as the main site).
+ */
 
 /** Real Apple Safari/iOS only — Chrome device-mode UA often fakes HLS support. */
 function canUseNativeHls(video: HTMLVideoElement) {
@@ -31,33 +33,64 @@ function canUseNativeHls(video: HTMLVideoElement) {
   return isApple;
 }
 
-function wait(ms: number) {
-  return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
-}
-
-function pickBestDemoUrl(candidates: string[]): string | null {
-  return candidates[0] ?? null;
-}
-
 export function DemoWatchButton({ plan, compact = false, className }: Props) {
   const titleId = useId();
   const fallbackUrl = resolveDemoUrl(plan);
   const candidates = useMemo(() => resolveDemoSources(plan), [plan]);
+  const demoUrl = candidates[0] ?? fallbackUrl;
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [statusHint, setStatusHint] = useState("Connecting to CDN…");
-  const [activeUrl, setActiveUrl] = useState<string | null>(fallbackUrl);
+  const [isWarming, setIsWarming] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<HlsType | null>(null);
-  const loadGenRef = useRef(0);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const label = compact ? "Watch Demo" : "Watch Demo Video";
 
   useEffect(() => setMounted(true), []);
+
+  /**
+   * Pre-warm BEFORE click: when the Watch Demo control is on-screen / idle,
+   * probe the CDN from this browser so the first open is already “reload 2”.
+   * Backend checks cannot warm the visitor’s connection to R2/CDN.
+   */
+  useEffect(() => {
+    if (!demoUrl) return;
+
+    let cancelled = false;
+    let idleId = 0;
+    let timerId = 0;
+
+    const kick = () => {
+      if (cancelled || isDemoWarmed(demoUrl)) return;
+      prewarmDemoUrl(demoUrl);
+    };
+
+    const el = buttonRef.current;
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) kick();
+        },
+        { rootMargin: "200px 0px", threshold: 0.01 },
+      );
+      io.observe(el);
+    }
+
+    const ric = window.requestIdleCallback ?? ((cb: IdleRequestCallback) => window.setTimeout(() => cb({} as IdleDeadline), 900));
+    const cic = window.cancelIdleCallback ?? ((id: number) => window.clearTimeout(id));
+    idleId = ric(() => kick(), { timeout: 2500 }) as number;
+    // Second pass: many CDN resets clear on the next attempt a second later.
+    timerId = window.setTimeout(kick, 3200);
+
+    return () => {
+      cancelled = true;
+      io?.disconnect();
+      cic(idleId);
+      window.clearTimeout(timerId);
+    };
+  }, [demoUrl]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,71 +107,48 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
   }, [open]);
 
   useEffect(() => {
-    if (!open || !candidates.length) {
-      loadGenRef.current += 1;
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
-      const el = videoRef.current;
-      if (el) {
-        el.pause();
-        el.removeAttribute("src");
-        try {
-          el.load();
-        } catch {
-          /* ignore */
-        }
-      }
+    if (!open) {
       setLoadError(false);
-      setIsLoading(false);
-      setAttempt(0);
-      setStatusHint("Connecting to CDN…");
-      return;
+      setIsWarming(false);
     }
+  }, [open]);
 
-    const gen = ++loadGenRef.current;
-    let cancelled = false;
+  const destroyHls = useCallback(() => {
+    const hls = hlsRef.current;
+    hlsRef.current = null;
+    if (!hls) return;
+    try {
+      hls.destroy();
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
-    const destroyHls = () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
-    };
+  const attachMp4 = useCallback((el: HTMLVideoElement, url: string) => {
+    el.preload = "auto";
+    if (el.getAttribute("src") !== url) {
+      el.src = url;
+    }
+    el.load();
+    void el.play().catch(() => undefined);
+  }, []);
 
-    const clearMedia = (el: HTMLVideoElement) => {
+  const attachHls = useCallback(
+    async (el: HTMLVideoElement, url: string) => {
       destroyHls();
-      el.pause();
-      el.removeAttribute("src");
-      try {
-        el.load();
-      } catch {
-        /* ignore */
-      }
-    };
-
-    const attachSource = async (el: HTMLVideoElement, url: string) => {
-      destroyHls();
-
-      if (!isHlsUrl(url)) {
-        el.preload = "auto";
-        el.src = url;
-        el.load();
-        return "mp4" as const;
-      }
 
       if (canUseNativeHls(el)) {
         el.src = url;
         el.load();
-        return "native-hls" as const;
+        void el.play().catch(() => undefined);
+        return;
       }
 
       const { default: Hls } = await import("hls.js");
       if (!Hls.isSupported()) {
         el.src = url;
         el.load();
-        return "native-hls" as const;
+        return;
       }
 
       const hls = new Hls({
@@ -148,249 +158,134 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
         fragLoadingMaxRetry: 6,
         manifestLoadingMaxRetry: 6,
         levelLoadingMaxRetry: 4,
-        fragLoadingRetryDelay: 1200,
-        manifestLoadingRetryDelay: 1200,
+        fragLoadingRetryDelay: 1000,
+        manifestLoadingRetryDelay: 1000,
       });
       hlsRef.current = hls;
+      hls.on(Hls.Events.ERROR, (_evt, data) => {
+        if (!data?.fatal) return;
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          try {
+            hls.startLoad();
+            return;
+          } catch {
+            /* fall through */
+          }
+        }
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          try {
+            hls.recoverMediaError();
+            return;
+          } catch {
+            /* fall through */
+          }
+        }
+        setLoadError(true);
+      });
       hls.loadSource(url);
       hls.attachMedia(el);
-      return "hlsjs" as const;
-    };
+    },
+    [destroyHls],
+  );
 
-    const attemptLoad = async (el: HTMLVideoElement, url: string, attemptIndex: number) => {
-      let settled = false;
-      const hardTimeout =
-        attemptIndex === 0 ? FIRST_ATTEMPT_TIMEOUT_MS : RETRY_ATTEMPT_TIMEOUT_MS;
-
-      return new Promise<boolean>((resolve) => {
-        let lastProgressAt = Date.now();
-        let hardTimer = 0;
-        let stallTimer = 0;
-
-        const cleanup = () => {
-          window.clearTimeout(hardTimer);
-          window.clearTimeout(stallTimer);
-          el.removeEventListener("loadedmetadata", onMetadata);
-          el.removeEventListener("loadeddata", onReady);
-          el.removeEventListener("canplay", onReady);
-          el.removeEventListener("progress", onProgress);
-          el.removeEventListener("error", onMediaError);
-        };
-
-        const finish = (success: boolean) => {
-          if (settled || cancelled || loadGenRef.current !== gen) return;
-          settled = true;
-          cleanup();
-          resolve(success);
-        };
-
-        const armStallWatch = () => {
-          window.clearTimeout(stallTimer);
-          stallTimer = window.setTimeout(() => {
-            if (Date.now() - lastProgressAt < STALL_TIMEOUT_MS - 500) {
-              armStallWatch();
-              return;
-            }
-            finish(false);
-          }, STALL_TIMEOUT_MS);
-        };
-
-        const onProgress = () => {
-          lastProgressAt = Date.now();
-          setStatusHint("Downloading demo from CDN… first play can be slow");
-          armStallWatch();
-        };
-
-        const onMetadata = () => {
-          lastProgressAt = Date.now();
-          setStatusHint("Buffering… almost ready");
-          armStallWatch();
-        };
-
-        const onReady = () => finish(true);
-        const onMediaError = () => finish(false);
-
-        hardTimer = window.setTimeout(() => finish(false), hardTimeout);
-        armStallWatch();
-
-        el.addEventListener("loadedmetadata", onMetadata);
-        el.addEventListener("loadeddata", onReady);
-        el.addEventListener("canplay", onReady);
-        el.addEventListener("progress", onProgress);
-        el.addEventListener("error", onMediaError);
-
-        void (async () => {
-          try {
-            const mode = await attachSource(el, url);
-            if (cancelled || loadGenRef.current !== gen) {
-              finish(false);
-              return;
-            }
-
-            if (mode === "hlsjs" && hlsRef.current) {
-              const { default: Hls } = await import("hls.js");
-              const hls = hlsRef.current;
-              el.removeEventListener("error", onMediaError);
-
-              hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                lastProgressAt = Date.now();
-                setStatusHint("Playlist ready — buffering…");
-                armStallWatch();
-              });
-              hls.on(Hls.Events.FRAG_LOADED, () => finish(true));
-              hls.on(Hls.Events.ERROR, (_evt, data) => {
-                if (!data.fatal) {
-                  lastProgressAt = Date.now();
-                  return;
-                }
-                if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-                  try {
-                    setStatusHint("CDN glitch — retrying stream…");
-                    hls.startLoad();
-                    lastProgressAt = Date.now();
-                    armStallWatch();
-                    return;
-                  } catch {
-                    /* ignore */
-                  }
-                }
-                if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                  try {
-                    hls.recoverMediaError();
-                    lastProgressAt = Date.now();
-                    armStallWatch();
-                    return;
-                  } catch {
-                    /* ignore */
-                  }
-                }
-                finish(false);
-              });
-            }
-          } catch {
-            finish(false);
-          }
-        })();
-      });
-    };
-
-    const run = async () => {
-      await new Promise<void>((r) => requestAnimationFrame(() => r()));
-      if (cancelled || loadGenRef.current !== gen) return;
-
-      const el = videoRef.current;
-      if (!el) {
-        setIsLoading(false);
-        setLoadError(true);
-        return;
-      }
+  /** Attach media after CDN warm — mirrors Frontend-Dashboard bindVideoEl. */
+  const bindVideoEl = useCallback(
+    (el: HTMLVideoElement | null) => {
+      videoRef.current = el;
+      destroyHls();
+      if (!el || !demoUrl || !open) return;
 
       setLoadError(false);
-      setIsLoading(true);
+      setIsWarming(true);
+      el.dataset.demoRetries = "0";
 
-      const demoUrl = pickBestDemoUrl(candidates);
-      if (!demoUrl) {
-        setIsLoading(false);
-        setLoadError(true);
-        return;
-      }
-
-      setActiveUrl(demoUrl);
-      setStatusHint(
-        isHlsUrl(demoUrl)
-          ? "Loading HLS stream…"
-          : "Loading large demo from origin… please wait",
-      );
-
-      for (let i = 0; i < MAX_ATTEMPTS; i++) {
-        if (cancelled || loadGenRef.current !== gen) return;
-        setAttempt(i + 1);
-
-        if (i > 0) {
-          clearMedia(el);
-          setStatusHint(`Retrying CDN connection (${i + 1}/${MAX_ATTEMPTS})…`);
+      void (async () => {
+        // Prefer cached pre-warm; otherwise warm+retry before attaching player.
+        if (!isDemoWarmed(demoUrl)) {
+          await warmDemoUrl(demoUrl, 2800, 4);
         }
+        if (videoRef.current !== el) return;
+        setIsWarming(false);
 
-        const ok = await attemptLoad(el, demoUrl, i);
-        if (cancelled || loadGenRef.current !== gen) return;
-
-        if (ok) {
-          setIsLoading(false);
-          setLoadError(false);
-          void el.play().catch(() => undefined);
+        if (isHlsUrl(demoUrl)) {
+          try {
+            await attachHls(el, demoUrl);
+          } catch {
+            setLoadError(true);
+          }
           return;
         }
 
-        // If HLS failed, fall back to MP4 once.
-        if (i === 0 && isHlsUrl(demoUrl)) {
-          const mp4 = candidates.find((u) => !isHlsUrl(u));
-          if (mp4 && mp4 !== demoUrl) {
-            setActiveUrl(mp4);
-            warmDemoUrl(mp4);
-            clearMedia(el);
-            setStatusHint("HLS unavailable — falling back to MP4…");
-            const okMp4 = await attemptLoad(el, mp4, 0);
-            if (cancelled || loadGenRef.current !== gen) return;
-            if (okMp4) {
-              setIsLoading(false);
-              setLoadError(false);
-              void el.play().catch(() => undefined);
-              return;
-            }
-          }
-        }
+        attachMp4(el, demoUrl);
+      })();
+    },
+    [attachHls, attachMp4, demoUrl, destroyHls, open],
+  );
 
-        if (i < MAX_ATTEMPTS - 1) {
-          await wait(RETRY_DELAYS_MS[i] ?? 3000);
-        }
-      }
+  useEffect(() => () => destroyHls(), [destroyHls]);
 
-      if (cancelled || loadGenRef.current !== gen) return;
-      setIsLoading(false);
+  const onOpen = useCallback(() => {
+    if (!demoUrl) return;
+    setLoadError(false);
+    // If idle pre-warm already succeeded, open is instant; else keep warming.
+    if (!isDemoWarmed(demoUrl)) void warmDemoUrl(demoUrl, 2800, 4);
+    setOpen(true);
+  }, [demoUrl]);
+
+  const onVideoError = useCallback(() => {
+    const el = videoRef.current;
+    if (!el || !demoUrl) {
       setLoadError(true);
-    };
+      return;
+    }
 
-    void run();
+    const retries = Number(el.dataset.demoRetries || "0");
+    // Public CDN often needs 1–2 retries after a connection reset (m3u8 or mp4).
+    if (retries >= 2) {
+      setLoadError(true);
+      return;
+    }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [open, candidates]);
-
-  useEffect(() => {
-    return () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
-    };
-  }, []);
-
-  const warmAll = () => {
-    for (const url of candidates) warmDemoUrl(url);
-  };
+    el.dataset.demoRetries = String(retries + 1);
+    setIsWarming(true);
+    window.setTimeout(() => {
+      if (videoRef.current !== el) return;
+      void warmDemoUrl(demoUrl, 3000).finally(() => {
+        if (videoRef.current !== el) return;
+        setIsWarming(false);
+        if (isHlsUrl(demoUrl)) {
+          void attachHls(el, demoUrl).catch(() => setLoadError(true));
+        } else {
+          attachMp4(el, demoUrl);
+        }
+      });
+    }, 500 + retries * 700);
+  }, [attachHls, attachMp4, demoUrl]);
 
   const retryManual = () => {
     setLoadError(false);
-    setAttempt(0);
     setOpen(false);
-    for (const url of candidates) clearWarmMark(url);
-    warmAll();
-    window.setTimeout(() => setOpen(true), 80);
+    if (demoUrl) void warmDemoUrl(demoUrl, 3000);
+    window.setTimeout(() => setOpen(true), 100);
   };
 
-  if (!fallbackUrl && !candidates.length) return null;
-
-  const openUrl = activeUrl ?? fallbackUrl ?? candidates[0] ?? "#";
+  if (!demoUrl) return null;
 
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen(true)}
-        onPointerEnter={warmAll}
-        onFocus={warmAll}
-        onTouchStart={warmAll}
+        onClick={onOpen}
+        onPointerEnter={() => {
+          if (demoUrl) prewarmDemoUrl(demoUrl);
+        }}
+        onFocus={() => {
+          if (demoUrl) prewarmDemoUrl(demoUrl);
+        }}
+        onTouchStart={() => {
+          if (demoUrl) prewarmDemoUrl(demoUrl);
+        }}
         className={cn(
           "inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-white/35 bg-white/5 font-mono font-black uppercase text-white transition hover:border-white/55 hover:bg-white/10",
           compact
@@ -405,7 +300,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
         </span>
       </button>
 
-      {mounted && open
+      {mounted && open && demoUrl
         ? createPortal(
             <div
               className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 backdrop-blur-[2px]"
@@ -436,25 +331,22 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                 </div>
                 <div className="relative aspect-video w-full bg-black">
                   <video
-                    ref={videoRef}
+                    ref={bindVideoEl}
+                    key={demoUrl}
                     controls
                     playsInline
                     preload="auto"
                     className="h-full w-full"
+                    onError={onVideoError}
                   />
-                  {isLoading && !loadError ? (
+                  {isWarming && !loadError ? (
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center">
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-white/85">
-                        {statusHint}
+                        Connecting to demo CDN…
                       </p>
-                      <p className="max-w-sm font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/50">
-                        Large demos can take 10–30s on first open while Cloudflare warms the file.
+                      <p className="max-w-sm font-mono text-[10px] leading-relaxed text-white/50">
+                        First open can take a few seconds while the public CDN handshake completes.
                       </p>
-                      {attempt > 1 ? (
-                        <p className="font-mono text-[10px] tracking-[0.08em] text-white/55">
-                          Retry {attempt}/{MAX_ATTEMPTS}
-                        </p>
-                      ) : null}
                     </div>
                   ) : null}
                   {loadError ? (
@@ -462,9 +354,9 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-white/80">
                         Demo failed to load
                       </p>
-                      <p className="max-w-sm font-mono text-[10px] leading-relaxed tracking-[0.04em] text-white/50">
-                        Cloudflare is not caching these demos (CF-Cache-Status: DYNAMIC), so every play
-                        pulls a large MP4 from origin and often resets. Wait, retry, or open directly.
+                      <p className="max-w-sm font-mono text-[10px] leading-relaxed text-white/50">
+                        Public demo CDN reset the first connection. Wait a moment and try again — same
+                        behavior as opening the file in a new tab.
                       </p>
                       <div className="flex flex-wrap items-center justify-center gap-2">
                         <button
@@ -475,7 +367,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                           Try again
                         </button>
                         <a
-                          href={openUrl}
+                          href={demoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/35 bg-white/10 px-3 py-2 font-mono text-[11px] font-black uppercase tracking-[0.12em] text-white hover:border-white/55"
