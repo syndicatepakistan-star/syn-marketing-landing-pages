@@ -69,7 +69,11 @@ export function MobileGuaranteeStrip() {
                   ) : null}
                 </span>
                 <span
-                  className="font-mono text-[11px] font-black leading-none tracking-[0.02em] normal-case sm:text-[10px]"
+                  className={
+                    item.id === "guarantee"
+                      ? "font-mono text-[11px] font-black leading-none tracking-[0.02em] uppercase sm:text-[10px]"
+                      : "font-mono text-[11px] font-black leading-none tracking-[0.02em] normal-case sm:text-[10px]"
+                  }
                   style={{
                     color: item.color,
                     fontWeight: 800,
