@@ -3,11 +3,16 @@ import { SUCCESS_STORIES, type SuccessStory } from "@/data/trustedOperators";
 import { cn } from "@/lib/cn";
 
 const STORY_NEONS = [
-  { hex: "#34d399", rgb: "52,211,153" }, // green — Chris
-  { hex: "#f472b6", rgb: "244,114,182" }, // pink — Dan
-  { hex: "#60a5fa", rgb: "96,165,250" }, // blue — Micheal
-  { hex: "#f5c814", rgb: "245,200,20" }, // gold — Darren
-  { hex: "#c084fc", rgb: "192,132,252" }, // purple — Tom
+  { hex: "#34d399", rgb: "52,211,153" }, // green — Marcus
+  { hex: "#f472b6", rgb: "244,114,182" }, // pink — Simon
+  { hex: "#60a5fa", rgb: "96,165,250" }, // blue — James
+  { hex: "#f5c814", rgb: "245,200,20" }, // gold — Elias
+  { hex: "#c084fc", rgb: "192,132,252" }, // purple — Ryan
+  { hex: "#fb923c", rgb: "251,146,60" }, // orange — Chris
+  { hex: "#22d3ee", rgb: "34,211,238" }, // cyan — Dan
+  { hex: "#a3e635", rgb: "163,230,53" }, // lime — Micheal
+  { hex: "#e879f9", rgb: "232,121,249" }, // fuchsia — Darren
+  { hex: "#f87171", rgb: "248,113,113" }, // red — Tom
 ] as const;
 
 function neonForIndex(i: number) {
