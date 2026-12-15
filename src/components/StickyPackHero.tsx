@@ -24,11 +24,24 @@ const DOT: Record<NeonTone, string> = {
 
 const TITLE_NEON = ["neon-word-cyan", "neon-word-pink", "neon-word-gold", "neon-word-green"] as const;
 
-/** Empty slots for founder audit clips — set `src` when videos are ready. */
-const FOUNDER_AUDIT_CLIP_SLOTS = Array.from({ length: 10 }, (_, i) => ({
+/** Founder audit clips — public CDN URLs (syn-demos → cdn.the-syndicate.com). */
+const FOUNDER_AUDIT_CLIP_SRCS: readonly (string | null)[] = [
+  "https://cdn.the-syndicate.com/Founder%20Audit/Amy%20Audit%20-%20Vertical%20Format_converted.mp4",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+];
+
+const FOUNDER_AUDIT_CLIP_SLOTS = FOUNDER_AUDIT_CLIP_SRCS.map((src, i) => ({
   id: `founder-audit-clip-${i + 1}`,
   n: i + 1,
-  src: null as string | null,
+  src,
 }));
 
 /** Neon palette for audit clip cards (mobile + desktop). */
