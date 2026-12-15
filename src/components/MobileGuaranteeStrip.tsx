@@ -52,24 +52,27 @@ export function MobileGuaranteeStrip() {
             {ITEMS.map((item) => (
               <li
                 key={item.id}
-                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-[9px] text-center sm:px-1 sm:py-2"
+                className="flex min-w-0 flex-1 flex-col items-center justify-start gap-0.5 px-0.5 py-[9px] text-center sm:px-1 sm:py-2"
               >
-                {item.icon ? (
-                  <img
-                    src={item.icon}
-                    alt=""
-                    aria-hidden
-                    width={28}
-                    height={28}
-                    className="h-5 w-5 object-contain sm:h-6 sm:w-6"
-                    style={{ filter: `drop-shadow(0 0 8px ${item.glow})` }}
-                    decoding="async"
-                  />
-                ) : null}
+                {/* Fixed icon row so all 4 columns share the same top baseline */}
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center sm:h-6 sm:w-6" aria-hidden>
+                  {item.icon ? (
+                    <img
+                      src={item.icon}
+                      alt=""
+                      width={28}
+                      height={28}
+                      className="h-5 w-5 object-contain sm:h-6 sm:w-6"
+                      style={{ filter: `drop-shadow(0 0 8px ${item.glow})` }}
+                      decoding="async"
+                    />
+                  ) : null}
+                </span>
                 <span
-                  className="font-mono text-[11px] font-bold leading-none tracking-[0.02em] uppercase sm:text-[10px]"
+                  className="font-mono text-[11px] font-black leading-none tracking-[0.02em] uppercase sm:text-[10px]"
                   style={{
                     color: item.color,
+                    fontWeight: 800,
                     textShadow: `0 0 8px ${item.glow}, 0 0 14px ${item.glow}`,
                   }}
                 >

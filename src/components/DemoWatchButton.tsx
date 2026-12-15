@@ -2,7 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import type HlsType from "hls.js";
 import { cn } from "@/lib/cn";
-import { resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
+import { resolveDemoChapters, resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
+import { VideoChaptersPanel } from "@/components/VideoChaptersPanel";
+import { activeChapterAtTime } from "@/lib/videoChapters";
 import { isDemoWarmed, isHlsUrl, prewarmDemoUrl, warmDemoUrl } from "@/lib/warmDemo";
 
 type Props = {
@@ -42,12 +44,53 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
   const [mounted, setMounted] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [isWarming, setIsWarming] = useState(false);
+  const [durationSeconds, setDurationSeconds] = useState<number | undefined>(undefined);
+  const [playbackSeconds, setPlaybackSeconds] = useState(0);
+  const [activeChapterAt, setActiveChapterAt] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<HlsType | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const label = compact ? "Watch Demo" : "Watch Demo Video";
+  const chapters = resolveDemoChapters(plan, durationSeconds);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!open) {
+      setDurationSeconds(undefined);
+      setPlaybackSeconds(0);
+      setActiveChapterAt(0);
+    }
+  }, [open]);
+
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const el = videoRef.current;
+      if (!el) return;
+      const max = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : seconds;
+      const next = Math.min(Math.max(0, seconds), Math.max(0, max - 0.25));
+      try {
+        el.currentTime = next;
+      } catch {
+        // ignore until metadata ready
+      }
+      setPlaybackSeconds(next);
+      setActiveChapterAt(activeChapterAtTime(chapters, seconds));
+      const playAttempt = el.play();
+      if (playAttempt && typeof playAttempt.catch === "function") {
+        playAttempt.catch(() => {});
+      }
+    },
+    [chapters],
+  );
+
+  const syncChapterFromTime = useCallback(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    const t = el.currentTime || 0;
+    setPlaybackSeconds(t);
+    setActiveChapterAt(activeChapterAtTime(chapters, t));
+  }, [chapters]);
 
   /**
    * Pre-warm BEFORE click: when the Watch Demo control is on-screen / idle,
@@ -338,6 +381,12 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                     preload="auto"
                     className="h-full w-full"
                     onError={onVideoError}
+                    onLoadedMetadata={(e) => {
+                      const d = e.currentTarget.duration;
+                      if (Number.isFinite(d) && d > 0) setDurationSeconds(d);
+                    }}
+                    onTimeUpdate={syncChapterFromTime}
+                    onSeeked={syncChapterFromTime}
                   />
                   {isWarming && !loadError ? (
                     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/55 px-4 text-center">
@@ -378,6 +427,17 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                     </div>
                   ) : null}
                 </div>
+                {chapters.length > 0 ? (
+                  <VideoChaptersPanel
+                    className="border-t"
+                    chapters={chapters}
+                    activeChapterAt={activeChapterAt}
+                    playbackSeconds={playbackSeconds}
+                    durationSeconds={durationSeconds}
+                    onSeek={seekTo}
+                    accent="emerald"
+                  />
+                ) : null}
               </div>
             </div>,
             document.body,
