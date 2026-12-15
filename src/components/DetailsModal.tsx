@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { moduleImageSources } from "@/lib/moduleImage";
 import { StructuredDescriptionBody } from "@/components/programs/StructuredDescriptionBody";
+import { UnlockLink } from "@/components/UnlockLink";
+import { prefetchCheckoutSession } from "@/lib/prefetchCheckout";
 
 type Props = {
   open: boolean;
@@ -38,11 +40,12 @@ export function DetailsModal({
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    void prefetchCheckoutSession(unlockHref);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+  }, [open, onClose, unlockHref]);
 
   if (!open) return null;
 
@@ -133,8 +136,9 @@ export function DetailsModal({
               </ul>
             ) : null}
 
-            <a
+            <UnlockLink
               href={unlockHref}
+              prefetchOnView
               className={cn(
                 "inline-flex w-full items-center justify-center rounded-xl border border-emerald-300/90 px-4 py-3.5 font-black uppercase tracking-[0.14em]",
                 "bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100",
@@ -142,7 +146,7 @@ export function DetailsModal({
               )}
             >
               {unlockLabel}
-            </a>
+            </UnlockLink>
           </div>
         </div>
       </div>

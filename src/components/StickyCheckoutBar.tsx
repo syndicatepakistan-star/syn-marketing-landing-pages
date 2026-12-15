@@ -1,4 +1,5 @@
 import type { LandingPack } from "@/data/packTypes";
+import { UnlockLink } from "@/components/UnlockLink";
 import { heroImageSources } from "@/lib/heroImage";
 
 /** Pinned bottom buy bar — compact thumb + title + Unlock only. */
@@ -27,12 +28,13 @@ export function StickyCheckoutBar({ pack }: { pack: LandingPack }) {
             <span className="text-white/65"> {pack.billingLabel}</span>
           </p>
         </div>
-        <a
+        <UnlockLink
           href={pack.checkoutUrl}
+          prefetchOnView
           className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-emerald-300/85 bg-[linear-gradient(135deg,rgba(52,211,153,0.42),rgba(4,47,28,0.98))] px-4 py-2.5 font-mono text-[11px] font-black uppercase tracking-[0.14em] text-emerald-50 shadow-[0_0_22px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_34px_rgba(52,211,153,0.7)] sm:min-h-12 sm:px-6 sm:py-3.5 sm:text-[12px] md:px-8 md:text-[13px] lg:text-[14px]"
         >
           Unlock
-        </a>
+        </UnlockLink>
       </div>
     </div>
   );

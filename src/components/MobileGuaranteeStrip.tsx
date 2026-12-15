@@ -4,6 +4,7 @@ const ITEMS = [
   {
     id: "guarantee",
     label: "Bulletproof Guarantee",
+    lines: [] as readonly string[],
     icon: null as string | null,
     color: "#f5c814",
     glow: "rgba(245,200,20,0.45)",
@@ -11,6 +12,7 @@ const ITEMS = [
   {
     id: "audit",
     label: "Free Audit",
+    lines: ["with our Founder", "to find out what went wrong"] as const,
     icon: STORY_LEFT_GUARANTEE_TILES[0].icon,
     color: "#f472b6",
     glow: "rgba(244,114,182,0.45)",
@@ -18,6 +20,7 @@ const ITEMS = [
   {
     id: "refund",
     label: "48 Hour Refund",
+    lines: ["or Replacement"] as const,
     icon: STORY_LEFT_GUARANTEE_TILES[1].icon,
     color: "#60a5fa",
     glow: "rgba(96,165,250,0.45)",
@@ -25,6 +28,7 @@ const ITEMS = [
   {
     id: "costs",
     label: "No Hidden Costs",
+    lines: ["No Hidden Obligations", "No Strings Attached"] as const,
     icon: STORY_LEFT_GUARANTEE_TILES[2].icon,
     color: "#fb923c",
     glow: "rgba(251,146,60,0.45)",
@@ -34,6 +38,7 @@ const ITEMS = [
 /**
  * Mobile-only trust strip — pinned to the top of the viewport
  * the same way StickyCheckoutBar is pinned to the bottom.
+ * Secondary copy is ultra-compact so strip height only grows ~4px.
  */
 export function MobileGuaranteeStrip() {
   return (
@@ -47,41 +52,45 @@ export function MobileGuaranteeStrip() {
             {ITEMS.map((item) => (
               <li
                 key={item.id}
-                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-center sm:gap-1.5 sm:px-1.5 sm:py-2.5"
+                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-[9px] text-center sm:px-1 sm:py-2"
               >
                 {item.icon ? (
                   <img
                     src={item.icon}
                     alt=""
                     aria-hidden
-                    width={40}
-                    height={40}
-                    className="h-7 w-7 object-contain sm:h-8 sm:w-8"
-                    style={{ filter: `drop-shadow(0 0 10px ${item.glow})` }}
+                    width={28}
+                    height={28}
+                    className="h-5 w-5 object-contain sm:h-6 sm:w-6"
+                    style={{ filter: `drop-shadow(0 0 8px ${item.glow})` }}
                     decoding="async"
                   />
                 ) : null}
                 <span
-                  className="font-mono text-[10px] font-bold leading-[1.15] tracking-[0.03em] uppercase sm:text-[11px]"
+                  className="font-mono text-[11px] font-bold leading-none tracking-[0.02em] uppercase sm:text-[10px]"
                   style={{
                     color: item.color,
-                    textShadow: `0 0 8px ${item.glow}, 0 0 16px ${item.glow}`,
+                    textShadow: `0 0 8px ${item.glow}, 0 0 14px ${item.glow}`,
                   }}
                 >
                   {item.label}
                 </span>
+                {item.lines.length > 0 ? (
+                  <span className="flex flex-col gap-0 font-mono text-[7.5px] leading-[1.05] tracking-[0.01em] text-white/70 uppercase sm:text-[7px]">
+                    {item.lines.map((line) => (
+                      <span key={line}>{line}</span>
+                    ))}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
         </aside>
       </div>
 
-      {/* Reserves vertical space so page content isn't hidden under the fixed bar */}
-      <div
-        className="lg:hidden pt-[env(safe-area-inset-top)]"
-        aria-hidden
-      >
-        <div className="h-[3.75rem] sm:h-[4.5rem]" />
+      {/* Spacer: previous 3.75rem / 4.5rem + 8px (two +4px bumps) */}
+      <div className="lg:hidden pt-[env(safe-area-inset-top)]" aria-hidden>
+        <div className="h-[calc(3.75rem+8px)] sm:h-[calc(4.5rem+8px)]" />
       </div>
     </>
   );

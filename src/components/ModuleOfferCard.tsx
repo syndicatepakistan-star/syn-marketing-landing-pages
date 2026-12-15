@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import type { LandingModule } from "@/data/packTypes";
 import { DemoWatchButton } from "@/components/DemoWatchButton";
 import { DetailsModal } from "@/components/DetailsModal";
+import { UnlockLink } from "@/components/UnlockLink";
 import { hasDemo } from "@/data/demoLinks";
 import { moduleImageSources } from "@/lib/moduleImage";
 
@@ -262,7 +263,7 @@ export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
                     >
                       Details
                     </button>
-                    <a
+                    <UnlockLink
                       href={module.unlockUrl}
                       className={cn(
                         "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.09em] transition sm:text-[11px]",
@@ -270,7 +271,7 @@ export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
                       )}
                     >
                       Unlock
-                    </a>
+                    </UnlockLink>
                   </div>
                 </div>
               </div>

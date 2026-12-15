@@ -6,6 +6,7 @@ import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { PackHeroDescription } from "@/components/PackHeroDescription";
 import { SuccessStories } from "@/components/SuccessStories";
+import { UnlockLink } from "@/components/UnlockLink";
 import { WhatYouGetStats } from "@/components/WhatYouGetStats";
 import { packFullDescription } from "@/data/packFullDescriptions";
 import { cn } from "@/lib/cn";
@@ -440,12 +441,22 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
 
               <SuccessStories />
 
-              <a
-                href={plan === "full" ? pack.checkoutUrl : "#modules"}
-                className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_34px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_46px_rgba(52,211,153,0.65)]"
-              >
-                {plan === "full" ? `Unlock full pack · ${pack.displayPrice}` : `Browse modules · ${pack.modulePrice}`}
-              </a>
+              {plan === "full" ? (
+                <UnlockLink
+                  href={pack.checkoutUrl}
+                  prefetchOnView
+                  className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_34px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_46px_rgba(52,211,153,0.65)]"
+                >
+                  {`Unlock full pack · ${pack.displayPrice}`}
+                </UnlockLink>
+              ) : (
+                <a
+                  href="#modules"
+                  className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_34px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_46px_rgba(52,211,153,0.65)]"
+                >
+                  {`Browse modules · ${pack.modulePrice}`}
+                </a>
+              )}
 
               <div className="pt-2">
                 <h2 className="font-thryon text-center text-[clamp(1.05rem,2.4vw,1.35rem)] tracking-tight text-white">
