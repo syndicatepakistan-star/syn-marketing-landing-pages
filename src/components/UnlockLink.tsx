@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
   type AnchorHTMLAttributes,
   type MouseEvent,
   type ReactNode,
@@ -9,6 +10,7 @@ import {
 import {
   getCachedStripeCheckoutUrl,
   prefetchCheckoutSession,
+  resolveCheckoutSessionForClick,
   warmCheckoutConnections,
 } from "@/lib/prefetchCheckout";
 
@@ -23,6 +25,14 @@ type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   prefetchOnView?: boolean;
 };
 
+function goToCheckout(stripeUrl: string, target?: string) {
+  if (target === "_blank") {
+    window.open(stripeUrl, "_blank", "noopener,noreferrer");
+  } else {
+    window.location.assign(stripeUrl);
+  }
+}
+
 /**
  * Unlock CTA that prefetches a Stripe Checkout session on hover/focus/(optional) view.
  * Demo warm/play is never touched. Falls back to `/checkout/buy` if prefetch fails.
@@ -34,6 +44,7 @@ export function UnlockLink({
   prefetchOnView = false,
   onClick,
   onPointerEnter,
+  onPointerDown,
   onFocus,
   target,
   rel,
@@ -41,6 +52,7 @@ export function UnlockLink({
 }: Props) {
   const ref = useRef<HTMLAnchorElement>(null);
   const startedViewPrefetch = useRef(false);
+  const [busy, setBusy] = useState(false);
 
   const kickPrefetch = useCallback(() => {
     warmCheckoutConnections();
@@ -60,7 +72,7 @@ export function UnlockLink({
         kickPrefetch();
         io.disconnect();
       },
-      { root: null, rootMargin: "80px 0px", threshold: 0.2 },
+      { root: null, rootMargin: "120px 0px", threshold: 0.15 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -70,19 +82,31 @@ export function UnlockLink({
     onClick?.(e);
     if (e.defaultPrevented) return;
 
-    const stripeUrl = getCachedStripeCheckoutUrl(href);
-    if (!stripeUrl) {
-      // Session still warming — keep default navigation to /checkout/buy.
-      void prefetchCheckoutSession(href);
+    // Always take over navigation so we never race to /checkout/buy while a
+    // lean session create is already in flight (~1s).
+    e.preventDefault();
+    if (busy) return;
+
+    const ready = getCachedStripeCheckoutUrl(href);
+    if (ready) {
+      goToCheckout(ready, target);
       return;
     }
 
-    e.preventDefault();
-    if (target === "_blank") {
-      window.open(stripeUrl, "_blank", "noopener,noreferrer");
-    } else {
-      window.location.assign(stripeUrl);
-    }
+    setBusy(true);
+    void resolveCheckoutSessionForClick(href).then((stripeUrl) => {
+      setBusy(false);
+      if (stripeUrl) {
+        goToCheckout(stripeUrl, target);
+        return;
+      }
+      // Prefetch failed / timed out — same destination as the original href.
+      if (target === "_blank") {
+        window.open(href, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.assign(href);
+      }
+    });
   };
 
   return (
@@ -93,8 +117,14 @@ export function UnlockLink({
       className={className}
       target={target}
       rel={rel}
+      aria-busy={busy || undefined}
       onPointerEnter={(e) => {
         onPointerEnter?.(e);
+        kickPrefetch();
+      }}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        // Mobile: start session create before click fires.
         kickPrefetch();
       }}
       onFocus={(e) => {

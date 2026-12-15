@@ -1,11 +1,18 @@
+import { useEffect } from "react";
 import type { LandingPack } from "@/data/packTypes";
 import { ModuleOfferCard } from "@/components/ModuleOfferCard";
 import { StickyPackHero } from "@/components/StickyPackHero";
 import { MarketingNav } from "@/components/MarketingNav";
 import { StickyCheckoutBar } from "@/components/StickyCheckoutBar";
+import { schedulePrimaryCheckoutPrefetch } from "@/lib/prefetchCheckout";
 
 /** Shared marketing landing shell — pass any pack catalog. */
 export function PackLanding({ pack }: { pack: LandingPack }) {
+  // Idle prefetch primary pack Unlock only — never demos / module cards.
+  useEffect(() => {
+    schedulePrimaryCheckoutPrefetch(pack.checkoutUrl);
+  }, [pack.checkoutUrl]);
+
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-transparent pb-[max(7.5rem,calc(5.5rem+env(safe-area-inset-bottom)))] text-[#edf7f2]">
       <MarketingNav checkoutUrl={pack.checkoutUrl} />

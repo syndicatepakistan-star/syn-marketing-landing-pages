@@ -2,13 +2,15 @@
  * Prefetch Stripe Checkout sessions for Unlock CTAs.
  *
  * Isolated from demo warm/play (`warmDemo.ts`) — never touches video/CDN.
- * Calls the main-site landing API (CORS) which creates a guest Stripe session
- * and returns `checkout_url`. On click we skip `/checkout/buy` when ready.
+ * Never loads stripe.js on the landing — only creates a session URL via API
+ * and navigates to Stripe-hosted Checkout when ready.
  */
 
 const SYNDICATE_SITE = "https://the-syndicate.com";
 const PREFETCH_API = `${SYNDICATE_SITE}/api/landing/checkout-session`;
 const SESSION_TTL_MS = 90_000;
+/** Max wait on Unlock click for an in-flight session create before fallback. */
+const CLICK_WAIT_MS = 2500;
 
 type CacheEntry = { stripeUrl: string; expiresAt: number };
 
@@ -27,16 +29,12 @@ function cacheKey(plan: string, amount: string) {
   return `${plan}::${amount}`;
 }
 
-/** DNS/TLS warm only — no Stripe session, no demo CDN. */
+/** DNS/TLS warm only — does not load stripe.js or create a session. */
 export function warmCheckoutConnections() {
   if (connectionsWarmed || typeof document === "undefined") return;
   connectionsWarmed = true;
 
-  const hosts = [
-    SYNDICATE_SITE,
-    "https://checkout.stripe.com",
-    "https://js.stripe.com",
-  ];
+  const hosts = [SYNDICATE_SITE, "https://checkout.stripe.com"];
   for (const href of hosts) {
     const link = document.createElement("link");
     link.rel = "preconnect";
@@ -76,6 +74,21 @@ export function getCachedStripeCheckoutUrl(buyHref: string): string | null {
   return hit.stripeUrl;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    const t = window.setTimeout(() => resolve(null), ms);
+    promise
+      .then((v) => {
+        window.clearTimeout(t);
+        resolve(v);
+      })
+      .catch(() => {
+        window.clearTimeout(t);
+        resolve(null);
+      });
+  });
+}
+
 /**
  * Create (or reuse) a guest Stripe Checkout session for this Unlock href.
  * Failures are silent — caller keeps using `/checkout/buy`.
@@ -103,7 +116,6 @@ export function prefetchCheckoutSession(buyHref: string): Promise<string | null>
           amount: intent.amount,
           currency: "USD",
         }),
-        // Don't send cookies; guest checkout only. Avoids auth side-effects.
         credentials: "omit",
         mode: "cors",
         keepalive: true,
@@ -125,4 +137,43 @@ export function prefetchCheckoutSession(buyHref: string): Promise<string | null>
 
   inflight.set(key, task);
   return task;
+}
+
+/**
+ * Resolve Stripe URL for Unlock click: cache → await in-flight (capped) → start create.
+ * Keeps click path lean: no main-site SPA, no stripe.js on landing.
+ */
+export async function resolveCheckoutSessionForClick(
+  buyHref: string,
+  waitMs: number = CLICK_WAIT_MS,
+): Promise<string | null> {
+  const cached = getCachedStripeCheckoutUrl(buyHref);
+  if (cached) return cached;
+  return withTimeout(prefetchCheckoutSession(buyHref), waitMs);
+}
+
+/**
+ * After first paint / idle: warm connections + prefetch primary pack Unlock only.
+ * Never touches demos. Safe to call once per landing.
+ */
+export function schedulePrimaryCheckoutPrefetch(buyHref: string) {
+  if (typeof window === "undefined") return;
+  if (!parseCheckoutBuyUrl(buyHref)) return;
+
+  const run = () => {
+    warmCheckoutConnections();
+    void prefetchCheckoutSession(buyHref);
+  };
+
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+
+  if (typeof ric === "function") {
+    ric(run, { timeout: 1800 });
+  } else {
+    window.setTimeout(run, 400);
+  }
 }

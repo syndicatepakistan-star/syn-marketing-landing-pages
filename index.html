@@ -37,12 +37,11 @@
     />
     <meta name="twitter:image" content="https://the-syndicate.com/favicon-192.png" />
 
-    <!-- Checkout path warm (DNS/TLS only — demos use a separate CDN warm path) -->
+    <!-- Checkout path warm (DNS/TLS only — never load stripe.js on landings) -->
     <link rel="dns-prefetch" href="https://the-syndicate.com" />
     <link rel="dns-prefetch" href="https://checkout.stripe.com" />
     <link rel="preconnect" href="https://the-syndicate.com" crossorigin />
     <link rel="preconnect" href="https://checkout.stripe.com" crossorigin />
-    <link rel="preconnect" href="https://js.stripe.com" crossorigin />
 
     <!-- Critical local fonts (skip unused Google Fonts — page uses Thryon + CS Daine Mono) -->
     <link
