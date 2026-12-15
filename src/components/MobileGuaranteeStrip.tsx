@@ -69,7 +69,7 @@ export function MobileGuaranteeStrip() {
                   ) : null}
                 </span>
                 <span
-                  className="font-mono text-[11px] font-black leading-none tracking-[0.02em] uppercase sm:text-[10px]"
+                  className="font-mono text-[11px] font-black leading-none tracking-[0.02em] normal-case sm:text-[10px]"
                   style={{
                     color: item.color,
                     fontWeight: 800,
@@ -79,7 +79,7 @@ export function MobileGuaranteeStrip() {
                   {item.label}
                 </span>
                 {item.lines.length > 0 ? (
-                  <span className="flex flex-col gap-0 font-mono text-[7.5px] leading-[1.05] tracking-[0.01em] text-white/70 uppercase sm:text-[7px]">
+                  <span className="flex flex-col gap-0 font-mono text-[7.5px] leading-[1.05] tracking-[0.01em] text-white/70 normal-case sm:text-[7px]">
                     {item.lines.map((line) => (
                       <span key={line}>{line}</span>
                     ))}

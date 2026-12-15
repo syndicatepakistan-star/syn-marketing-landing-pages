@@ -186,7 +186,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                           line.emphasis === "primary" ? (
                             <p
                               key={line.text}
-                              className="hero-guarantee-primary font-thryon leading-tight tracking-tight"
+                              className="hero-guarantee-primary font-mono font-black leading-tight tracking-tight normal-case"
                               style={{
                                 color: DOT[tone],
                                 textShadow: `0 0 10px ${DOT[tone]}, 0 0 22px ${DOT[tone]}66`,
@@ -197,7 +197,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                           ) : (
                             <p
                               key={line.text}
-                              className="hero-guarantee-secondary font-mono leading-snug text-[#edf7f2]/92"
+                              className="hero-guarantee-secondary font-mono leading-snug text-[#edf7f2]/92 normal-case"
                             >
                               {line.text}
                             </p>

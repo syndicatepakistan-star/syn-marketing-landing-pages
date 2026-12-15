@@ -99,7 +99,7 @@ export function VideoChaptersPanel({
           <p
             className={cn(
               "min-w-0 truncate font-mono font-semibold",
-              dense ? "text-[10px]" : "text-[11px]",
+              dense ? "text-[8px]" : "text-[9px]",
               tone.title,
             )}
             title={activeTitle}
@@ -192,7 +192,7 @@ export function VideoChaptersPanel({
                 <span
                   className={cn(
                     "shrink-0 font-mono tabular-nums",
-                    dense ? "text-[9px]" : "text-[11px]",
+                    dense ? "text-[8px]" : "text-[9px]",
                     active ? tone.activeTime : "text-white/50",
                   )}
                 >
@@ -202,8 +202,8 @@ export function VideoChaptersPanel({
                   className={cn(
                     "min-w-0 flex-1 font-medium",
                     dense
-                      ? "line-clamp-2 text-[10px] leading-tight"
-                      : "text-[12px] leading-snug sm:text-[13px]",
+                      ? "line-clamp-2 text-[8px] leading-tight"
+                      : "text-[10px] leading-snug sm:text-[11px]",
                   )}
                 >
                   {chapter.title}
