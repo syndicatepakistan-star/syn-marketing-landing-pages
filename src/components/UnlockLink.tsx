@@ -13,6 +13,7 @@ import {
   resolveCheckoutSessionForClick,
   warmCheckoutConnections,
 } from "@/lib/prefetchCheckout";
+import { withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string;
@@ -100,20 +101,24 @@ export function UnlockLink({
         goToCheckout(stripeUrl, target);
         return;
       }
-      // Prefetch failed / timed out — same destination as the original href.
+      // Prefetch failed / timed out — same destination as the original href
+      // (with stripe_test_email when this browser is armed for QA).
+      const fallback = withStripeTestEmailOnBuyUrl(href);
       if (target === "_blank") {
-        window.open(href, "_blank", "noopener,noreferrer");
+        window.open(fallback, "_blank", "noopener,noreferrer");
       } else {
-        window.location.assign(href);
+        window.location.assign(fallback);
       }
     });
   };
+
+  const displayHref = withStripeTestEmailOnBuyUrl(href);
 
   return (
     <a
       {...rest}
       ref={ref}
-      href={href}
+      href={displayHref}
       className={className}
       target={target}
       rel={rel}

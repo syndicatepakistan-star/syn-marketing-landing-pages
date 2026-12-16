@@ -6,6 +6,8 @@
  * and navigates to Stripe-hosted Checkout when ready.
  */
 
+import { stripeTestCheckoutFields, withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
+
 const SYNDICATE_SITE = "https://the-syndicate.com";
 const PREFETCH_API = `${SYNDICATE_SITE}/api/landing/checkout-session`;
 const SESSION_TTL_MS = 90_000;
@@ -26,7 +28,9 @@ export type CheckoutIntent = {
 };
 
 function cacheKey(plan: string, amount: string) {
-  return `${plan}::${amount}`;
+  // Include test email so live vs test sessions never share a cache entry.
+  const testEmail = stripeTestCheckoutFields().email || "";
+  return `${plan}::${amount}::${testEmail}`;
 }
 
 /** DNS/TLS warm only — does not load stripe.js or create a session. */
@@ -115,6 +119,7 @@ export function prefetchCheckoutSession(buyHref: string): Promise<string | null>
           plan: intent.plan,
           amount: intent.amount,
           currency: "USD",
+          ...stripeTestCheckoutFields(),
         }),
         credentials: "omit",
         mode: "cors",
