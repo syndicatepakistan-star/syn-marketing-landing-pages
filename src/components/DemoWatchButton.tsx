@@ -2,13 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import type HlsType from "hls.js";
 import { cn } from "@/lib/cn";
-import {
-  formatDemoChapterTime,
-  resolveDemoChapters,
-  resolveDemoSources,
-  resolveDemoUrl,
-  type DemoChapter,
-} from "@/data/demoLinks";
+import { resolveDemoChapters, resolveDemoSources, resolveDemoUrl } from "@/data/demoLinks";
+import { VideoChaptersPanel } from "@/components/VideoChaptersPanel";
+import { activeChapterAtTime } from "@/lib/videoChapters";
 import { isDemoWarmed, isHlsUrl, prewarmDemoUrl, warmDemoUrl } from "@/lib/warmDemo";
 
 type Props = {
@@ -49,6 +45,7 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
   const [loadError, setLoadError] = useState(false);
   const [isWarming, setIsWarming] = useState(false);
   const [durationSeconds, setDurationSeconds] = useState<number | undefined>(undefined);
+  const [playbackSeconds, setPlaybackSeconds] = useState(0);
   const [activeChapterAt, setActiveChapterAt] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<HlsType | null>(null);
@@ -61,37 +58,38 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
   useEffect(() => {
     if (!open) {
       setDurationSeconds(undefined);
+      setPlaybackSeconds(0);
       setActiveChapterAt(0);
     }
   }, [open]);
 
-  const seekToChapter = useCallback((chapter: DemoChapter) => {
-    const el = videoRef.current;
-    if (!el) return;
-    const max = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : chapter.at;
-    const next = Math.min(Math.max(0, chapter.at), Math.max(0, max - 0.25));
-    try {
-      el.currentTime = next;
-    } catch {
-      // ignore until metadata ready
-    }
-    setActiveChapterAt(chapter.at);
-    const playAttempt = el.play();
-    if (playAttempt && typeof playAttempt.catch === "function") {
-      playAttempt.catch(() => {});
-    }
-  }, []);
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const el = videoRef.current;
+      if (!el) return;
+      const max = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : seconds;
+      const next = Math.min(Math.max(0, seconds), Math.max(0, max - 0.25));
+      try {
+        el.currentTime = next;
+      } catch {
+        // ignore until metadata ready
+      }
+      setPlaybackSeconds(next);
+      setActiveChapterAt(activeChapterAtTime(chapters, seconds));
+      const playAttempt = el.play();
+      if (playAttempt && typeof playAttempt.catch === "function") {
+        playAttempt.catch(() => {});
+      }
+    },
+    [chapters],
+  );
 
   const syncChapterFromTime = useCallback(() => {
     const el = videoRef.current;
-    if (!el || chapters.length === 0) return;
+    if (!el) return;
     const t = el.currentTime || 0;
-    let current = chapters[0]!;
-    for (const chapter of chapters) {
-      if (chapter.at <= t + 0.35) current = chapter;
-      else break;
-    }
-    setActiveChapterAt(current.at);
+    setPlaybackSeconds(t);
+    setActiveChapterAt(activeChapterAtTime(chapters, t));
   }, [chapters]);
 
   /**
@@ -430,49 +428,15 @@ export function DemoWatchButton({ plan, compact = false, className }: Props) {
                   ) : null}
                 </div>
                 {chapters.length > 0 ? (
-                  <div className="max-h-[min(40vh,18rem)] overflow-y-auto border-t border-white/10 bg-[#070b12] px-3 py-3 sm:px-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="font-mono text-[10px] font-black uppercase tracking-[0.14em] text-emerald-200/90">
-                        Chapters
-                      </p>
-                      {durationSeconds ? (
-                        <p className="font-mono text-[10px] text-white/45">
-                          Length {formatDemoChapterTime(durationSeconds)}
-                        </p>
-                      ) : null}
-                    </div>
-                    <ul className="flex flex-col gap-1.5" role="list">
-                      {chapters.map((chapter) => {
-                        const active = chapter.at === activeChapterAt;
-                        return (
-                          <li key={`${chapter.at}-${chapter.title}`}>
-                            <button
-                              type="button"
-                              onClick={() => seekToChapter(chapter)}
-                              className={cn(
-                                "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition",
-                                active
-                                  ? "border-emerald-300/55 bg-emerald-950/40 text-white"
-                                  : "border-white/15 bg-white/[0.03] text-white/85 hover:border-white/35 hover:bg-white/[0.06]",
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "shrink-0 font-mono text-[11px] tabular-nums",
-                                  active ? "text-emerald-200" : "text-white/50",
-                                )}
-                              >
-                                {formatDemoChapterTime(chapter.at)}
-                              </span>
-                              <span className="min-w-0 flex-1 text-[12px] font-medium leading-snug sm:text-[13px]">
-                                {chapter.title}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
+                  <VideoChaptersPanel
+                    className="border-t"
+                    chapters={chapters}
+                    activeChapterAt={activeChapterAt}
+                    playbackSeconds={playbackSeconds}
+                    durationSeconds={durationSeconds}
+                    onSeek={seekTo}
+                    accent="emerald"
+                  />
                 ) : null}
               </div>
             </div>,
