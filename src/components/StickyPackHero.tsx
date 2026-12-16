@@ -3,8 +3,6 @@ import { STORY_LEFT_GUARANTEE_TILES } from "@/data/aiContentStory";
 import { storyForPack } from "@/data/packs";
 import type { LandingPack } from "@/data/packTypes";
 import type { NeonTone } from "@/content/syndicateEmailArchive";
-import { FOUNDER_AUDIT_CLIPS } from "@/data/founderAuditClips";
-import { AuditClipPlayer } from "@/components/AuditClipPlayer";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { PackHeroDescription } from "@/components/PackHeroDescription";
 import { SuccessStories } from "@/components/SuccessStories";
@@ -26,10 +24,24 @@ const DOT: Record<NeonTone, string> = {
 
 const TITLE_NEON = ["neon-word-cyan", "neon-word-pink", "neon-word-gold", "neon-word-green"] as const;
 
-const FOUNDER_AUDIT_CLIP_SLOTS = FOUNDER_AUDIT_CLIPS.map((clip, i) => ({
+/** Founder audit clips — public CDN URLs (syn-demos → cdn.the-syndicate.com). */
+const FOUNDER_AUDIT_CLIP_SRCS: readonly (string | null)[] = [
+  "https://cdn.the-syndicate.com/Founder%20Audit/Amy%20Audit%20-%20Vertical%20Format_converted.mp4",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+];
+
+const FOUNDER_AUDIT_CLIP_SLOTS = FOUNDER_AUDIT_CLIP_SRCS.map((src, i) => ({
   id: `founder-audit-clip-${i + 1}`,
   n: i + 1,
-  clip,
+  src,
 }));
 
 /** Neon palette for audit clip cards (mobile + desktop). */
@@ -186,7 +198,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                           line.emphasis === "primary" ? (
                             <p
                               key={line.text}
-                              className="hero-guarantee-primary font-mono font-black leading-tight tracking-tight normal-case"
+                              className="hero-guarantee-primary font-thryon leading-tight tracking-tight"
                               style={{
                                 color: DOT[tone],
                                 textShadow: `0 0 10px ${DOT[tone]}, 0 0 22px ${DOT[tone]}66`,
@@ -197,7 +209,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                           ) : (
                             <p
                               key={line.text}
-                              className="hero-guarantee-secondary font-mono leading-snug text-[#edf7f2]/92 normal-case"
+                              className="hero-guarantee-secondary font-mono leading-snug text-[#edf7f2]/92"
                             >
                               {line.text}
                             </p>
@@ -470,23 +482,30 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                 >
                   {FOUNDER_AUDIT_CLIP_SLOTS.map((slot, i) => {
                     const neon = CLIP_NEONS[i % CLIP_NEONS.length];
-                    const neonStyle = {
-                      "--clip-neon": neon.hex,
-                      "--clip-neon-rgb": neon.rgb,
-                    } as CSSProperties;
                     return (
                       <div
                         key={slot.id}
                         role="listitem"
-                        className="snap-start w-[calc(50%-0.375rem)] shrink-0 basis-[calc(50%-0.375rem)] self-start sm:w-[10.5rem] sm:basis-[10.5rem] lg:w-[11.25rem] lg:basis-[11.25rem]"
+                        className="snap-start w-[calc(50%-0.375rem)] shrink-0 basis-[calc(50%-0.375rem)] sm:w-[10.5rem] sm:basis-[10.5rem] lg:w-[11.25rem] lg:basis-[11.25rem]"
                       >
-                        {slot.clip ? (
-                          <AuditClipPlayer clip={slot.clip} frameStyle={neonStyle} />
-                        ) : (
-                          <div
-                            className="founder-audit-clip relative aspect-[9/16] overflow-hidden rounded-xl border bg-black/80"
-                            style={neonStyle}
-                          >
+                        <div
+                          className="founder-audit-clip relative aspect-[9/16] overflow-hidden rounded-xl border bg-black/80"
+                          style={
+                            {
+                              "--clip-neon": neon.hex,
+                              "--clip-neon-rgb": neon.rgb,
+                            } as CSSProperties
+                          }
+                        >
+                          {slot.src ? (
+                            <video
+                              src={slot.src}
+                              className="h-full w-full object-cover"
+                              controls
+                              playsInline
+                              preload="metadata"
+                            />
+                          ) : (
                             <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-3 text-center">
                               <span className="founder-audit-clip-play flex h-10 w-10 items-center justify-center rounded-full border text-white">
                                 ▶
@@ -495,8 +514,8 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                                 Clip {slot.n}
                               </span>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     );
                   })}
