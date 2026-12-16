@@ -11,11 +11,11 @@ type StripItem = {
 const ITEMS: readonly StripItem[] = [
   {
     id: "guarantee",
-    label: "BULLETPROOF GUARANTEE",
-    labelLines: ["BULLETPROOF", "GUARANTEE"],
+    label: "BULLETPROOF REFUND GUARANTEE",
+    labelLines: ["BULLETPROOF", "REFUND", "GUARANTEE"],
     lines: [],
     color: "#f5c814",
-    glow: "rgba(255, 209, 24, 0.45)",
+    glow: "rgba(255, 209, 24, 0.85)",
   },
   {
     id: "audit",
@@ -23,21 +23,21 @@ const ITEMS: readonly StripItem[] = [
     labelLines: ["Free Audit"],
     lines: ["with our Founder", "to find out what went wrong"],
     color: "#f472b6",
-    glow: "rgba(243, 70, 159, 0.45)",
+    glow: "rgba(244, 114, 182, 0.85)",
   },
   {
     id: "refund",
     label: "48 Hour Refund",
     lines: ["or Replacement"],
     color: "#60a5fa",
-    glow: "rgba(112, 177, 255, 0.45)",
+    glow: "rgba(96, 165, 250, 0.85)",
   },
   {
     id: "costs",
     label: "No Hidden Costs",
     lines: ["No Strings Attached"],
     color: "#fb923c",
-    glow: "rgba(215, 127, 55, 0.45)",
+    glow: "rgba(251, 146, 60, 0.85)",
   },
 ];
 
@@ -51,22 +51,30 @@ export function MobileGuaranteeStrip() {
     <>
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] lg:hidden">
         <aside
-          className="pointer-events-auto border-b border-white/15 bg-black/95 shadow-[0_10px_48px_rgba(0,0,0,0.75),0_0_28px_rgba(52,211,153,0.12)] backdrop-blur-md pt-[env(safe-area-inset-top)]"
+          className="pointer-events-auto relative bg-black/95 backdrop-blur-md pt-[env(safe-area-inset-top)] shadow-[0_10px_48px_rgba(0,0,0,0.75)] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[linear-gradient(90deg,#f5c814,#f472b6,#60a5fa,#fb923c)] after:shadow-[0_0_4px_1px_rgba(244,114,182,0.28),0_0_8px_2px_rgba(96,165,250,0.18)]"
           aria-label="Syndicate guarantee highlights"
         >
-          <ul className="flex items-stretch divide-x divide-white/10">
-            {ITEMS.map((item) => (
+          <ul className="flex items-stretch">
+            {ITEMS.map((item, index) => (
               <li
                 key={item.id}
                 className="flex min-w-0 flex-1 flex-col items-center justify-start gap-0.5 px-0.5 py-[9px] text-center sm:px-1 sm:py-2"
+                style={
+                  index > 0
+                    ? {
+                        borderLeft: `1px solid ${item.color}`,
+                        boxShadow: `inset 4px 0 10px -6px ${item.glow}`,
+                      }
+                    : undefined
+                }
               >
                 {item.labelLines && item.labelLines.length > 0 ? (
                   <span
                     className="flex flex-col font-mono text-[11px] font-bold leading-[1.05] tracking-[0.02em] sm:text-[10px]"
                     style={{
                       color: item.color,
-                      textShadow: `0 0 8px ${item.glow}, 0 0 14px ${item.glow}`,
-                      ...(item.id === "guarantee" ? { marginTop: 5 } : null),
+                      textShadow: `0 0 6px ${item.glow}, 0 0 12px ${item.glow}, 0 0 22px ${item.glow}`,
+                      ...(item.id === "guarantee" ? { marginTop: 0 } : null),
                     }}
                   >
                     {item.labelLines.map((line) => (
@@ -78,7 +86,7 @@ export function MobileGuaranteeStrip() {
                     className="font-mono text-[11px] font-bold leading-[1.05] tracking-[0.02em] sm:text-[10px]"
                     style={{
                       color: item.color,
-                      textShadow: `0 0 8px ${item.glow}, 0 0 14px ${item.glow}`,
+                      textShadow: `0 0 6px ${item.glow}, 0 0 12px ${item.glow}, 0 0 22px ${item.glow}`,
                     }}
                   >
                     {item.label}

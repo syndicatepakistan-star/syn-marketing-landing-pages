@@ -154,7 +154,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                       textShadow: `0 0 12px ${DOT.gold}, 0 0 28px ${DOT.gold}66`,
                     }}
                   >
-                    <span>Bulletproof</span>
+                    <span>Bulletproof Refund</span>
                     <span>Guarantee</span>
                   </p>
                 </article>
