@@ -6,7 +6,7 @@
  * and navigates to Stripe-hosted Checkout when ready.
  */
 
-import { stripeTestCheckoutFields, withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
+import { stripeTestCheckoutFields } from "@/lib/stripeTestMode";
 
 const SYNDICATE_SITE = "https://the-syndicate.com";
 const PREFETCH_API = `${SYNDICATE_SITE}/api/landing/checkout-session`;
