@@ -91,6 +91,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
   const gridT = clamp01((progress - 0.06) / 0.62);
   const imageOpacity = 1 - gridT * 0.72;
   const hero = heroImageSources(pack.heroImage);
+  const isMoneyMastery = pack.plan === "bundle";
 
   return (
     <>
@@ -103,7 +104,12 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
           {/* LEFT — image + guarantee tiles; sticky split only from lg */}
           <div className="relative min-w-0 lg:sticky lg:top-[7.5rem] lg:h-[calc(100dvh-9.5rem)] lg:self-start">
             <div
-              className="hero-stage relative aspect-[4/5] max-h-[min(72dvh,34rem)] overflow-hidden rounded-[1.25rem] border border-white/10 bg-black will-change-transform sm:rounded-[1.5rem] md:max-h-[min(70dvh,38rem)] lg:aspect-auto lg:h-full lg:max-h-none lg:rounded-r-none"
+              className={cn(
+                "hero-stage relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-black will-change-transform sm:rounded-[1.5rem] lg:aspect-auto lg:h-full lg:max-h-none lg:rounded-r-none",
+                isMoneyMastery
+                  ? "aspect-[16/10] max-h-[min(58dvh,30rem)] md:max-h-[min(56dvh,34rem)]"
+                  : "aspect-[4/5] max-h-[min(72dvh,34rem)] md:max-h-[min(70dvh,38rem)]",
+              )}
               style={{ transform: `translate3d(0, ${leftDrift}px, 0)` }}
             >
               <div
@@ -126,8 +132,8 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                     src={hero.jpg}
                     alt=""
                     aria-hidden
-                    width={571}
-                    height={1024}
+                    width={isMoneyMastery ? 1280 : 571}
+                    height={isMoneyMastery ? 800 : 1024}
                     fetchPriority="high"
                     decoding="async"
                     sizes={hero.sizes}

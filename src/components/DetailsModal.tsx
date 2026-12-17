@@ -1,5 +1,6 @@
 import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/cn";
 import { moduleImageSources } from "@/lib/moduleImage";
 import { StructuredDescriptionBody } from "@/components/programs/StructuredDescriptionBody";
@@ -15,8 +16,11 @@ type Props = {
   imageSrc?: string;
   price?: string;
   comparePrice?: string;
-  unlockHref: string;
+  unlockHref?: string;
   unlockLabel?: string;
+  /** Internal landing path for browsing that pack’s videos (Money Mastery). */
+  viewAllVideosHref?: string;
+  eyebrow?: string;
 };
 
 export function DetailsModal({
@@ -30,6 +34,8 @@ export function DetailsModal({
   comparePrice,
   unlockHref,
   unlockLabel = "Unlock",
+  viewAllVideosHref,
+  eyebrow,
 }: Props) {
   const titleId = useId();
 
@@ -40,7 +46,7 @@ export function DetailsModal({
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    void prefetchCheckoutSession(unlockHref);
+    if (unlockHref) void prefetchCheckoutSession(unlockHref);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
@@ -88,7 +94,7 @@ export function DetailsModal({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-3">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300/80">
-                  {imageSrc?.includes("money-mastery") ? "Full pack" : "Module"}
+                  {eyebrow ?? (imageSrc?.includes("money-mastery") ? "Full pack" : "Module")}
                 </p>
                 <h2
                   id={titleId}
@@ -136,17 +142,34 @@ export function DetailsModal({
               </ul>
             ) : null}
 
-            <UnlockLink
-              href={unlockHref}
-              prefetchOnView
-              className={cn(
-                "inline-flex w-full items-center justify-center rounded-xl border border-emerald-300/90 px-4 py-3.5 font-black uppercase tracking-[0.14em]",
-                "bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100",
-                "shadow-[0_0_24px_rgba(52,211,153,0.65),0_0_48px_rgba(16,185,129,0.35)] transition hover:shadow-[0_0_36px_rgba(52,211,153,0.85)]",
-              )}
-            >
-              {unlockLabel}
-            </UnlockLink>
+            <div className={cn("grid gap-2", viewAllVideosHref && unlockHref ? "sm:grid-cols-2" : "grid-cols-1")}>
+              {viewAllVideosHref ? (
+                <Link
+                  to={viewAllVideosHref}
+                  onClick={onClose}
+                  className={cn(
+                    "inline-flex w-full items-center justify-center rounded-xl border border-cyan-300/70 px-4 py-3.5 font-black uppercase tracking-[0.14em]",
+                    "bg-[linear-gradient(135deg,rgba(34,211,238,0.22),rgba(6,26,42,0.98))] text-cyan-100",
+                    "shadow-[0_0_22px_rgba(34,211,238,0.4)] transition hover:shadow-[0_0_34px_rgba(34,211,238,0.6)]",
+                  )}
+                >
+                  View All Videos
+                </Link>
+              ) : null}
+              {unlockHref ? (
+                <UnlockLink
+                  href={unlockHref}
+                  prefetchOnView
+                  className={cn(
+                    "inline-flex w-full items-center justify-center rounded-xl border border-emerald-300/90 px-4 py-3.5 font-black uppercase tracking-[0.14em]",
+                    "bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100",
+                    "shadow-[0_0_24px_rgba(52,211,153,0.65),0_0_48px_rgba(16,185,129,0.35)] transition hover:shadow-[0_0_36px_rgba(52,211,153,0.85)]",
+                  )}
+                >
+                  {unlockLabel}
+                </UnlockLink>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

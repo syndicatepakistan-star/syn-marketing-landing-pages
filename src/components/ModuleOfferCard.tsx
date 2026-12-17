@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/cn";
 import type { LandingModule } from "@/data/packTypes";
 import { DemoWatchButton } from "@/components/DemoWatchButton";
@@ -10,11 +11,26 @@ import { moduleImageSources } from "@/lib/moduleImage";
 type Props = {
   module: LandingModule;
   index: number;
-  /** Optional Details modal banner (e.g. Money Mastery pack art). Omit to hide header image. */
-  detailsImageSrc?: string;
-  /** Override Unlock label inside Details modal (e.g. Money Mastery → Unlock Full Pack). */
+  /** Optional Details modal banner. Omit / null to hide header image. */
+  detailsImageSrc?: string | null;
+  /** Override Unlock label inside Details modal. */
   unlockLabel?: string;
+  /** Money Mastery included vaults — hide Unlock on the card. */
+  hideUnlock?: boolean;
+  /** Money Mastery — big neon stats like What You Get / Plus You Get. */
+  neonStats?: boolean;
+  /** Link to that pack’s landing so visitors can browse all videos. */
+  viewAllVideosHref?: string;
+  detailsEyebrow?: string;
 };
+
+const NEON_STAT_TONES = [
+  { figure: "text-yellow-300", glow: "drop-shadow-[0_0_10px_rgba(253,224,71,0.65)]" },
+  { figure: "text-pink-400", glow: "drop-shadow-[0_0_10px_rgba(244,114,182,0.65)]" },
+  { figure: "text-emerald-400", glow: "drop-shadow-[0_0_10px_rgba(52,211,153,0.65)]" },
+  { figure: "text-purple-400", glow: "drop-shadow-[0_0_10px_rgba(192,132,252,0.65)]" },
+  { figure: "text-sky-400", glow: "drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]" },
+] as const;
 
 /** Matches Frontend-Dashboard `VAULT_SUB_COURSE_NEON_ACCENTS` + PlanOfferCard themes. */
 const MODULE_THEMES = [
@@ -128,13 +144,25 @@ const MODULE_THEMES = [
  * Module card chrome matching Frontend-Dashboard PlanOfferCard (`size="module"`).
  * Neon title art lives inside the thumbnail image (same as main site).
  */
-export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }: Props) {
+export function ModuleOfferCard({
+  module,
+  index,
+  detailsImageSrc,
+  unlockLabel,
+  hideUnlock = false,
+  neonStats = false,
+  viewAllVideosHref,
+  detailsEyebrow,
+}: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const showDemo = hasDemo(module.slug);
   const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
   const showCompare = Boolean(module.comparePrice && module.comparePrice !== "—");
   const thumb = moduleImageSources(module.image);
   const hasPackStats = module.lessonCount != null || Boolean(module.watchTime);
+  const showUnlock = !hideUnlock;
+  const toneA = NEON_STAT_TONES[index % NEON_STAT_TONES.length]!;
+  const toneB = NEON_STAT_TONES[(index + 1) % NEON_STAT_TONES.length]!;
 
   const shellStyle = {
     "--poc-border": theme.border,
@@ -232,9 +260,11 @@ export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }:
                 className={cn(
                   "flex flex-1 flex-col rounded-2xl border-2 px-2.5 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md",
                   "bg-black/60",
-                  module.lessonCount != null || module.watchTime || module.videoLength
-                    ? "min-h-[11.5rem] overflow-visible sm:min-h-[12.25rem]"
-                    : "min-h-[8.25rem] overflow-hidden sm:min-h-[8.75rem]",
+                  neonStats && hasPackStats
+                    ? "min-h-[13.5rem] overflow-visible sm:min-h-[14.25rem]"
+                    : module.lessonCount != null || module.watchTime || module.videoLength
+                      ? "min-h-[11.5rem] overflow-visible sm:min-h-[12.25rem]"
+                      : "min-h-[8.25rem] overflow-hidden sm:min-h-[8.75rem]",
                   theme.panelBorder,
                   theme.panelBg,
                 )}
@@ -243,7 +273,58 @@ export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }:
                   {module.title}
                 </h3>
 
-                {hasPackStats || module.videoLength ? (
+                {neonStats && hasPackStats ? (
+                  <div className="mt-1.5 grid w-full shrink-0 grid-cols-2 divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10">
+                    {module.lessonCount != null ? (
+                      <div className="flex flex-col items-center justify-center px-1.5 py-2 text-center sm:px-2 sm:py-2.5">
+                        <div
+                          className={cn(
+                            "programs-stat-neon text-[clamp(1.25rem,4vw,1.75rem)] font-black tabular-nums leading-none tracking-tight",
+                            toneA.figure,
+                            toneA.glow,
+                          )}
+                        >
+                          {module.lessonCount}
+                        </div>
+                        <div
+                          className={cn(
+                            "mt-0.5 font-mono text-[clamp(8px,2vw,10px)] font-extrabold uppercase leading-none tracking-[0.08em]",
+                            toneA.figure,
+                          )}
+                        >
+                          Videos
+                        </div>
+                        <div className="mt-1 font-mono text-[clamp(8px,1.8vw,10px)] font-medium leading-tight text-white/85">
+                          No. of Videos
+                        </div>
+                      </div>
+                    ) : null}
+                    {module.watchTime ? (
+                      <div className="flex flex-col items-center justify-center px-1.5 py-2 text-center sm:px-2 sm:py-2.5">
+                        <div
+                          className={cn(
+                            "programs-stat-neon text-[clamp(1.25rem,4vw,1.75rem)] font-black tabular-nums leading-none tracking-tight",
+                            toneB.figure,
+                            toneB.glow,
+                          )}
+                        >
+                          {module.watchTime.replace(/^~/, "")}
+                        </div>
+                        <div
+                          className={cn(
+                            "mt-0.5 font-mono text-[clamp(8px,2vw,10px)] font-extrabold uppercase leading-none tracking-[0.08em]",
+                            toneB.figure,
+                          )}
+                        >
+                          Watch
+                        </div>
+                        <div className="mt-1 font-mono text-[clamp(8px,1.8vw,10px)] font-medium leading-tight text-white/85">
+                          Watch Time
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : hasPackStats || module.videoLength ? (
                   <div
                     className={cn(
                       "program-card-stats-lines mt-1 shrink-0 font-mono uppercase tracking-[0.08em] text-cyan-200/88",
@@ -289,7 +370,12 @@ export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }:
 
                 <div className="relative z-10 mt-auto flex shrink-0 flex-col gap-1.5">
                   {showDemo ? <DemoWatchButton plan={module.slug} compact /> : null}
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div
+                    className={cn(
+                      "grid gap-1.5",
+                      showUnlock || viewAllVideosHref ? "grid-cols-2" : "grid-cols-1",
+                    )}
+                  >
                     <button
                       type="button"
                       onClick={() => setDetailsOpen(true)}
@@ -300,15 +386,28 @@ export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }:
                     >
                       Details
                     </button>
-                    <UnlockLink
-                      href={module.unlockUrl}
-                      className={cn(
-                        "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.09em] transition sm:text-[11px]",
-                        theme.unlock,
-                      )}
-                    >
-                      Unlock
-                    </UnlockLink>
+                    {viewAllVideosHref ? (
+                      <Link
+                        to={viewAllVideosHref}
+                        className={cn(
+                          "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-1.5 py-2 text-center text-[9px] font-black uppercase tracking-[0.07em] transition sm:px-2 sm:text-[10px]",
+                          theme.unlock,
+                        )}
+                      >
+                        View All Videos
+                      </Link>
+                    ) : null}
+                    {showUnlock ? (
+                      <UnlockLink
+                        href={module.unlockUrl}
+                        className={cn(
+                          "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.09em] transition sm:text-[11px]",
+                          theme.unlock,
+                        )}
+                      >
+                        Unlock
+                      </UnlockLink>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -322,11 +421,13 @@ export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }:
         onClose={() => setDetailsOpen(false)}
         title={module.title}
         description={module.detailDescription || module.teaser}
-        imageSrc={detailsImageSrc ?? module.image}
+        imageSrc={detailsImageSrc === null ? undefined : (detailsImageSrc ?? module.image)}
         price={module.unitPrice}
         comparePrice={module.comparePrice}
-        unlockHref={module.unlockUrl}
+        unlockHref={showUnlock ? module.unlockUrl : undefined}
         unlockLabel={unlockLabel ?? "Unlock Module"}
+        viewAllVideosHref={viewAllVideosHref}
+        eyebrow={detailsEyebrow}
       />
     </>
   );

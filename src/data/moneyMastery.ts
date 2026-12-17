@@ -48,7 +48,7 @@ export const MONEY_MASTERY_PACK: LandingPack = {
   title: "Money Mastery",
   titleLines: ["Money", "Mastery"],
   brand: "The Syndicate",
-  heroImage: "/assets/offers/money-mastery-v2.jpg",
+  heroImage: "/assets/offers/money-mastery-v2-landscape.jpg",
   checkoutUrl: MONEY_MASTERY_CHECKOUT,
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$333",

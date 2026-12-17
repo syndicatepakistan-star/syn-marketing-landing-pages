@@ -6,6 +6,15 @@ import { MarketingNav } from "@/components/MarketingNav";
 import { StickyCheckoutBar } from "@/components/StickyCheckoutBar";
 import { schedulePrimaryCheckoutPrefetch } from "@/lib/prefetchCheckout";
 
+/** Money Mastery included vault → its own landing (browse all videos). */
+const BUNDLE_VIEW_ALL_HREF: Record<string, string> = {
+  "agentic-ai": "/agentic-ai",
+  "ai-content-automation": "/ai-content-automation",
+  level1_business_models: "/business-models",
+  level1_business_psychology: "/business-behavioural-psychology",
+  trading: "/trading",
+};
+
 /** Shared marketing landing shell — pass any pack catalog. */
 export function PackLanding({ pack }: { pack: LandingPack }) {
   // Idle prefetch primary pack Unlock only — never demos / module cards.
@@ -79,16 +88,22 @@ export function PackLanding({ pack }: { pack: LandingPack }) {
             </p>
           </div>
           <div className="grid w-full grid-cols-1 items-stretch gap-5 overflow-visible sm:grid-cols-2 sm:gap-6 md:gap-8 lg:grid-cols-3 lg:gap-10">
-            {pack.modules.map((mod, i) => (
-              <div key={mod.slug} className="min-h-0">
-                <ModuleOfferCard
-                  module={mod}
-                  index={i}
-                  detailsImageSrc={pack.plan === "bundle" ? pack.heroImage : undefined}
-                  unlockLabel={pack.plan === "bundle" ? "Unlock Money Mastery" : undefined}
-                />
-              </div>
-            ))}
+            {pack.modules.map((mod, i) => {
+              const isBundle = pack.plan === "bundle";
+              return (
+                <div key={mod.slug} className="min-h-0">
+                  <ModuleOfferCard
+                    module={mod}
+                    index={i}
+                    detailsImageSrc={isBundle ? null : undefined}
+                    hideUnlock={isBundle}
+                    neonStats={isBundle}
+                    viewAllVideosHref={isBundle ? BUNDLE_VIEW_ALL_HREF[mod.slug] : undefined}
+                    detailsEyebrow={isBundle ? "Included vault" : undefined}
+                  />
+                </div>
+              );
+            })}
           </div>
         </section>
 
