@@ -40,13 +40,16 @@ const INCLUDED_VAULTS = [
   },
 ] as const;
 
+/** Shared Money Mastery Stripe checkout — hero, sticky bar, and included-vault Unlock CTAs. */
+const MONEY_MASTERY_CHECKOUT = syndicateUnlockUrl("bundle", "333");
+
 export const MONEY_MASTERY_PACK: LandingPack = {
   plan: "bundle",
   title: "Money Mastery",
   titleLines: ["Money", "Mastery"],
   brand: "The Syndicate",
   heroImage: "/assets/offers/money-mastery-v2.jpg",
-  checkoutUrl: syndicateUnlockUrl("bundle", "333"),
+  checkoutUrl: MONEY_MASTERY_CHECKOUT,
   programsUrl: "https://the-syndicate.com/programs#syndicate-elite-offers",
   displayPrice: "$333",
   comparePrice: "$555",
@@ -93,7 +96,7 @@ export const MONEY_MASTERY_PACK: LandingPack = {
       "included inside Money Mastery lifetime access. One checkout unlocks the full vault.",
   }).map((mod) => ({
     ...mod,
-    // Included vaults are not sold alone — unlock goes to Money Mastery Stripe checkout.
-    unlockUrl: syndicateUnlockUrl("bundle", "333"),
+    // Included vaults are not sold alone — Unlock always opens Money Mastery checkout.
+    unlockUrl: MONEY_MASTERY_CHECKOUT,
   })),
 };

@@ -147,6 +147,36 @@ h2,
   font-synthesis: none;
 }
 
+/* Vault / Money Mastery pack cards — one-line stats on mobile & iPad (match main site) */
+@media (max-width: 1279px) {
+  .program-card-stats-lines--inline-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .program-card-stats-lines--inline-mobile > p {
+    display: contents;
+    font-size: 8px;
+    line-height: 1.25;
+  }
+
+  .program-card-stats-lines--inline-mobile > p span.font-bold {
+    font-size: 9px;
+  }
+
+  .program-card-stats-lines--inline-mobile .program-card-stats-lines__sep {
+    display: inline;
+  }
+}
+
+@media (min-width: 1280px) {
+  .program-card-stats-lines__sep {
+    display: none;
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;

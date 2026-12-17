@@ -12,6 +12,8 @@ type Props = {
   index: number;
   /** Optional Details modal banner (e.g. Money Mastery pack art). Omit to hide header image. */
   detailsImageSrc?: string;
+  /** Override Unlock label inside Details modal (e.g. Money Mastery → Unlock Full Pack). */
+  unlockLabel?: string;
 };
 
 /** Matches Frontend-Dashboard `VAULT_SUB_COURSE_NEON_ACCENTS` + PlanOfferCard themes. */
@@ -24,6 +26,8 @@ const MODULE_THEMES = [
     panelBg: "bg-amber-950/28",
     badge: "border-amber-300/50 bg-[#1a1204]/95 text-amber-100 shadow-[0_0_16px_rgba(245,158,11,0.28)]",
     price: "border-amber-300/50 bg-[#1a1204]/95 text-amber-100 shadow-[0_0_16px_rgba(245,158,11,0.28)]",
+    details:
+      "border-[#caa724]/55 bg-black/55 text-[#ffe9a3]/95 hover:border-[#caa724]/85 hover:text-[#ffe9a3]",
     unlock:
       "border-[#caa724]/90 bg-[linear-gradient(135deg,rgba(202,167,36,0.28),rgba(98,73,11,0.98))] text-[#ffe9a3] shadow-[0_0_20px_rgba(202,167,36,0.6),inset_0_0_0_1px_rgba(202,167,36,0.35)] hover:shadow-[0_0_30px_rgba(202,167,36,0.9),0_0_52px_rgba(202,167,36,0.5),inset_0_0_0_1px_rgba(202,167,36,0.55)]",
   },
@@ -35,6 +39,8 @@ const MODULE_THEMES = [
     panelBg: "bg-fuchsia-950/30",
     badge: "border-fuchsia-300/55 bg-[#180818]/95 text-fuchsia-100 shadow-[0_0_22px_rgba(236,72,153,0.45)]",
     price: "border-fuchsia-300/55 bg-[#180818]/95 text-fuchsia-100 shadow-[0_0_22px_rgba(236,72,153,0.45)]",
+    details:
+      "border-fuchsia-300/55 bg-black/55 text-fuchsia-100 hover:border-fuchsia-300/85 hover:text-pink-50",
     unlock:
       "border-fuchsia-300/90 bg-[linear-gradient(135deg,rgba(236,72,153,0.32),rgba(76,5,50,0.98))] text-pink-100 shadow-[0_0_24px_rgba(236,72,153,0.65),0_0_48px_rgba(217,70,239,0.35),inset_0_0_0_1px_rgba(244,114,182,0.45)] hover:shadow-[0_0_36px_rgba(236,72,153,0.85),0_0_72px_rgba(217,70,239,0.55),inset_0_0_0_1px_rgba(244,114,182,0.65)]",
   },
@@ -46,6 +52,8 @@ const MODULE_THEMES = [
     panelBg: "bg-emerald-950/30",
     badge: "border-emerald-300/55 bg-[#041208]/95 text-emerald-100 shadow-[0_0_22px_rgba(52,211,153,0.45)]",
     price: "border-emerald-300/55 bg-[#041208]/95 text-emerald-100 shadow-[0_0_22px_rgba(52,211,153,0.45)]",
+    details:
+      "border-emerald-300/55 bg-black/55 text-emerald-100 hover:border-emerald-300/85 hover:text-emerald-50",
     unlock:
       "border-emerald-300/90 bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.65),0_0_48px_rgba(16,185,129,0.35),inset_0_0_0_1px_rgba(74,222,128,0.45)] hover:shadow-[0_0_36px_rgba(52,211,153,0.85),0_0_72px_rgba(16,185,129,0.55),inset_0_0_0_1px_rgba(74,222,128,0.65)]",
   },
@@ -57,6 +65,8 @@ const MODULE_THEMES = [
     panelBg: "bg-violet-950/30",
     badge: "border-violet-300/55 bg-[#120818]/95 text-violet-100 shadow-[0_0_22px_rgba(168,85,247,0.45)]",
     price: "border-violet-300/55 bg-[#120818]/95 text-violet-100 shadow-[0_0_22px_rgba(168,85,247,0.45)]",
+    details:
+      "border-violet-300/55 bg-black/55 text-violet-100 hover:border-violet-300/85 hover:text-violet-50",
     unlock:
       "border-violet-300/90 bg-[linear-gradient(135deg,rgba(168,85,247,0.32),rgba(46,8,62,0.98))] text-violet-100 shadow-[0_0_24px_rgba(168,85,247,0.65),0_0_48px_rgba(139,92,246,0.35),inset_0_0_0_1px_rgba(192,132,252,0.45)] hover:shadow-[0_0_36px_rgba(168,85,247,0.85),0_0_72px_rgba(139,92,246,0.55),inset_0_0_0_1px_rgba(192,132,252,0.65)]",
   },
@@ -68,6 +78,8 @@ const MODULE_THEMES = [
     panelBg: "bg-cyan-950/28",
     badge: "border-cyan-300/50 bg-[#031018]/95 text-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.28)]",
     price: "border-cyan-300/50 bg-[#031018]/95 text-cyan-100 shadow-[0_0_16px_rgba(34,211,238,0.28)]",
+    details:
+      "border-cyan-300/50 bg-black/55 text-cyan-100 hover:border-cyan-300/85 hover:text-cyan-50",
     unlock:
       "border-cyan-300/85 bg-[linear-gradient(135deg,rgba(34,211,238,0.22),rgba(6,26,42,0.98))] text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.45),inset_0_0_0_1px_rgba(103,232,249,0.35)] hover:shadow-[0_0_30px_rgba(34,211,238,0.65),0_0_52px_rgba(14,165,233,0.35),inset_0_0_0_1px_rgba(103,232,249,0.5)]",
   },
@@ -79,6 +91,8 @@ const MODULE_THEMES = [
     panelBg: "bg-red-950/30",
     badge: "border-red-400/55 bg-[#180808]/95 text-red-100 shadow-[0_0_22px_rgba(239,68,68,0.45)]",
     price: "border-red-400/55 bg-[#180808]/95 text-red-100 shadow-[0_0_22px_rgba(239,68,68,0.45)]",
+    details:
+      "border-red-400/55 bg-black/55 text-red-100 hover:border-red-400/85 hover:text-red-50",
     unlock:
       "border-red-400/90 bg-[linear-gradient(135deg,rgba(239,68,68,0.32),rgba(62,8,8,0.98))] text-red-100 shadow-[0_0_24px_rgba(239,68,68,0.65),inset_0_0_0_1px_rgba(248,113,113,0.45)] hover:shadow-[0_0_36px_rgba(239,68,68,0.85),inset_0_0_0_1px_rgba(248,113,113,0.65)]",
   },
@@ -90,6 +104,8 @@ const MODULE_THEMES = [
     panelBg: "bg-orange-950/28",
     badge: "border-orange-400/55 bg-[#180e04]/95 text-orange-100 shadow-[0_0_22px_rgba(249,115,22,0.45)]",
     price: "border-orange-400/55 bg-[#180e04]/95 text-orange-100 shadow-[0_0_22px_rgba(249,115,22,0.45)]",
+    details:
+      "border-orange-400/55 bg-black/55 text-orange-100 hover:border-orange-400/85 hover:text-orange-50",
     unlock:
       "border-orange-400/90 bg-[linear-gradient(135deg,rgba(249,115,22,0.32),rgba(62,28,8,0.98))] text-orange-100 shadow-[0_0_24px_rgba(249,115,22,0.65),inset_0_0_0_1px_rgba(251,146,60,0.45)] hover:shadow-[0_0_36px_rgba(249,115,22,0.85),inset_0_0_0_1px_rgba(251,146,60,0.65)]",
   },
@@ -101,6 +117,8 @@ const MODULE_THEMES = [
     panelBg: "bg-blue-950/30",
     badge: "border-blue-400/55 bg-[#081018]/95 text-blue-100 shadow-[0_0_22px_rgba(59,130,246,0.45)]",
     price: "border-blue-400/55 bg-[#081018]/95 text-blue-100 shadow-[0_0_22px_rgba(59,130,246,0.45)]",
+    details:
+      "border-blue-400/55 bg-black/55 text-blue-100 hover:border-blue-400/85 hover:text-blue-50",
     unlock:
       "border-blue-400/90 bg-[linear-gradient(135deg,rgba(59,130,246,0.32),rgba(8,22,62,0.98))] text-blue-100 shadow-[0_0_24px_rgba(59,130,246,0.65),inset_0_0_0_1px_rgba(96,165,250,0.45)] hover:shadow-[0_0_36px_rgba(59,130,246,0.85),inset_0_0_0_1px_rgba(96,165,250,0.65)]",
   },
@@ -110,12 +128,13 @@ const MODULE_THEMES = [
  * Module card chrome matching Frontend-Dashboard PlanOfferCard (`size="module"`).
  * Neon title art lives inside the thumbnail image (same as main site).
  */
-export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
+export function ModuleOfferCard({ module, index, detailsImageSrc, unlockLabel }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const showDemo = hasDemo(module.slug);
   const theme = MODULE_THEMES[index % MODULE_THEMES.length]!;
   const showCompare = Boolean(module.comparePrice && module.comparePrice !== "—");
   const thumb = moduleImageSources(module.image);
+  const hasPackStats = module.lessonCount != null || Boolean(module.watchTime);
 
   const shellStyle = {
     "--poc-border": theme.border,
@@ -224,25 +243,40 @@ export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
                   {module.title}
                 </h3>
 
-                {module.lessonCount != null || module.watchTime || module.videoLength ? (
-                  <div className="program-card-stats-lines mt-1 shrink-0 space-y-0.5 font-mono uppercase tracking-[0.08em] text-cyan-200/88">
+                {hasPackStats || module.videoLength ? (
+                  <div
+                    className={cn(
+                      "program-card-stats-lines mt-1 shrink-0 font-mono uppercase tracking-[0.08em] text-cyan-200/88",
+                      hasPackStats
+                        ? "program-card-stats-lines--inline-mobile space-y-0.5 max-xl:flex max-xl:flex-wrap max-xl:items-baseline max-xl:gap-x-2 max-xl:gap-y-0 max-xl:space-y-0"
+                        : "space-y-0.5",
+                    )}
+                  >
                     {module.lessonCount != null ? (
-                      <p className="text-[10px] sm:text-[11px]">
+                      <p className="text-[10px] max-xl:contents max-xl:text-[8px] max-xl:leading-tight sm:text-[11px]">
                         No. of Videos:{" "}
-                        <span className="text-[11px] font-bold tabular-nums text-white/95 sm:text-[12px]">
+                        <span className="text-[11px] font-bold tabular-nums text-white/95 max-xl:text-[9px] sm:text-[12px]">
                           {module.lessonCount}
                         </span>
                       </p>
                     ) : null}
+                    {hasPackStats && module.watchTime ? (
+                      <span
+                        aria-hidden
+                        className="program-card-stats-lines__sep hidden text-white/30 max-xl:inline"
+                      >
+                        ·
+                      </span>
+                    ) : null}
                     {module.watchTime ? (
-                      <p className="text-[9px] sm:text-[10px]">
+                      <p className="text-[9px] max-xl:contents max-xl:text-[8px] max-xl:leading-tight sm:text-[10px]">
                         Watch time:{" "}
-                        <span className="text-[10px] font-bold tabular-nums text-white/95 sm:text-[11px]">
+                        <span className="text-[10px] font-bold tabular-nums text-white/95 max-xl:text-[8px] sm:text-[11px]">
                           {module.watchTime}
                         </span>
                       </p>
                     ) : null}
-                    {module.videoLength ? (
+                    {module.videoLength && !hasPackStats ? (
                       <p className="text-[8px] sm:text-[9px]">
                         Video length:{" "}
                         <span className="font-bold tabular-nums text-white/95">
@@ -259,7 +293,10 @@ export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
                     <button
                       type="button"
                       onClick={() => setDetailsOpen(true)}
-                      className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border border-white/40 bg-black/55 px-2 py-2 text-[10px] font-black uppercase tracking-[0.09em] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-[#f5c814]/55 hover:text-[#ffe9a3] sm:text-[11px]"
+                      className={cn(
+                        "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-[10px] font-black uppercase tracking-[0.09em] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition sm:text-[11px]",
+                        theme.details,
+                      )}
                     >
                       Details
                     </button>
@@ -285,11 +322,11 @@ export function ModuleOfferCard({ module, index, detailsImageSrc }: Props) {
         onClose={() => setDetailsOpen(false)}
         title={module.title}
         description={module.detailDescription || module.teaser}
-        imageSrc={detailsImageSrc}
+        imageSrc={detailsImageSrc ?? module.image}
         price={module.unitPrice}
         comparePrice={module.comparePrice}
         unlockHref={module.unlockUrl}
-        unlockLabel="Unlock Module"
+        unlockLabel={unlockLabel ?? "Unlock Module"}
       />
     </>
   );

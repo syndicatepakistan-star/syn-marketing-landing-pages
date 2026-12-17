@@ -85,6 +85,7 @@ export function PackLanding({ pack }: { pack: LandingPack }) {
                   module={mod}
                   index={i}
                   detailsImageSrc={pack.plan === "bundle" ? pack.heroImage : undefined}
+                  unlockLabel={pack.plan === "bundle" ? "Unlock Money Mastery" : undefined}
                 />
               </div>
             ))}
