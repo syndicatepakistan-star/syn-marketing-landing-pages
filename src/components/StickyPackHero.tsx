@@ -119,9 +119,9 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                   ) : null}
                   {hero.webpSrcSet ? (
                     <source type="image/webp" srcSet={hero.webpSrcSet} sizes={hero.sizes} />
-                  ) : (
+                  ) : hero.webp ? (
                     <source type="image/webp" srcSet={hero.webp} />
-                  )}
+                  ) : null}
                   <img
                     src={hero.jpg}
                     alt=""
