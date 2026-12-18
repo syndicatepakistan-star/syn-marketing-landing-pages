@@ -15,8 +15,25 @@ const BUNDLE_VIEW_ALL_HREF: Record<string, string> = {
   trading: "/trading",
 };
 
+function setMeta(selector: string, attr: string, value: string) {
+  const el = document.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
 /** Shared marketing landing shell — pass any pack catalog. */
 export function PackLanding({ pack }: { pack: LandingPack }) {
+  // Browser tab + share tags — each landing used to inherit the AI Content title from index.html.
+  useEffect(() => {
+    const tabTitle = `${pack.title} — The Syndicate`;
+    document.title = tabTitle;
+    setMeta('meta[property="og:title"]', "content", tabTitle);
+    setMeta('meta[name="twitter:title"]', "content", tabTitle);
+    const description = pack.teaser.slice(0, 160);
+    setMeta('meta[name="description"]', "content", description);
+    setMeta('meta[property="og:description"]', "content", description);
+    setMeta('meta[name="twitter:description"]', "content", description);
+  }, [pack.title, pack.teaser]);
+
   // Idle prefetch primary pack Unlock only — never demos / module cards.
   useEffect(() => {
     schedulePrimaryCheckoutPrefetch(pack.checkoutUrl);
