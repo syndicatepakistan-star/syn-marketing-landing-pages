@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { BgVideo } from "@/components/BgVideo";
+import { RouteAnalytics } from "@/components/RouteAnalytics";
 
 const AiContentLanding = lazy(() =>
   import("@/landings/ai-content-automation/AiContentLanding").then((m) => ({
@@ -46,6 +47,7 @@ function LandingFallback() {
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteAnalytics />
       <BgVideo />
       <div className="relative z-10">
         <Suspense fallback={<LandingFallback />}>
