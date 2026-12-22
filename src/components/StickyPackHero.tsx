@@ -391,7 +391,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                       {[
                         "Lifetime access — every protocol unlocked",
                         "28 real project builds included",
-                        "Free Founder Audit opportunity ($5k worth)",
+                        "Free Founder Audit if you claim our Guarantee ($5k worth)",
                       ].map((line) => (
                         <li key={line} className="flex items-start gap-2 font-body text-[13px] text-[#edf7f2]/92">
                           <span className="mt-0.5 text-emerald-300" aria-hidden>
