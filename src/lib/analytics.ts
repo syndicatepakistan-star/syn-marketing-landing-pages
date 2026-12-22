@@ -75,11 +75,16 @@ export function trackEvent(event: string, params: DataLayerEvent = {}) {
  * so the existing "CE - begin_checkout" GA4 / Google Ads / Meta tags and the
  * `DLV - checkout_*` variables get the pack and its price.
  */
-export function trackBeginCheckout(input: { plan: string; amount: string; currency?: string }) {
+export function trackBeginCheckout(input: {
+  plan: string;
+  itemName: string;
+  amount: string;
+  currency?: string;
+}) {
   const value = Number.parseFloat(input.amount);
   const price = Number.isFinite(value) ? value : 0;
   const currency = (input.currency || "USD").toUpperCase();
-  const item = { item_id: input.plan, item_name: input.plan, price, quantity: 1 };
+  const item = { item_id: input.plan, item_name: input.itemName || input.plan, price, quantity: 1 };
   if (typeof window === "undefined" || !consentAllowsGtm()) return;
   dataLayer().push({ ecommerce: null });
   trackEvent("begin_checkout", {

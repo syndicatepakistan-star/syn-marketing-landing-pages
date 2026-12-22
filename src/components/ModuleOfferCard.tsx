@@ -400,6 +400,7 @@ export function ModuleOfferCard({
                     {showUnlock ? (
                       <UnlockLink
                         href={module.unlockUrl}
+                        itemName={module.title}
                         className={cn(
                           "inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2 py-2 text-center text-[10px] font-black uppercase tracking-[0.09em] transition sm:text-[11px]",
                           theme.unlock,

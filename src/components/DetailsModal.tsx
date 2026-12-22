@@ -159,6 +159,7 @@ export function DetailsModal({
               {unlockHref ? (
                 <UnlockLink
                   href={unlockHref}
+                  itemName={title}
                   prefetchOnView
                   className={cn(
                     "inline-flex w-full items-center justify-center rounded-xl border border-emerald-300/90 px-4 py-3.5 font-black uppercase tracking-[0.14em]",

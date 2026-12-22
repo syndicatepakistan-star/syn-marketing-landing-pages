@@ -41,7 +41,7 @@ export function PackLanding({ pack }: { pack: LandingPack }) {
 
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-transparent pb-[max(7.5rem,calc(5.5rem+env(safe-area-inset-bottom)))] text-[#edf7f2]">
-      <MarketingNav checkoutUrl={pack.checkoutUrl} />
+      <MarketingNav checkoutUrl={pack.checkoutUrl} itemName={pack.title} />
 
       <main>
         <StickyPackHero pack={pack} />

@@ -451,6 +451,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
               {plan === "full" ? (
                 <UnlockLink
                   href={pack.checkoutUrl}
+                  itemName={pack.title}
                   prefetchOnView
                   className="cta-glow inline-flex w-full items-center justify-center rounded-2xl border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(52,211,153,0.45),rgba(4,47,28,0.98))] px-5 py-4 font-mono text-xs font-black tracking-[0.16em] text-emerald-50 uppercase shadow-[0_0_34px_rgba(52,211,153,0.45)] transition hover:shadow-[0_0_46px_rgba(52,211,153,0.65)]"
                 >

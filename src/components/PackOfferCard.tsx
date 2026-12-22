@@ -61,6 +61,7 @@ export function PackOfferCard() {
                   </button>
                   <UnlockLink
                     href={pack.checkoutUrl}
+                    itemName={pack.title}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-w-0 rounded-xl border border-emerald-300/90 bg-[linear-gradient(135deg,rgba(52,211,153,0.32),rgba(4,47,28,0.98))] px-2 py-1.5 text-center text-[clamp(10px,2vw,12px)] font-black uppercase tracking-[0.09em] text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.65),0_0_48px_rgba(16,185,129,0.35),inset_0_0_0_1px_rgba(74,222,128,0.45)] transition hover:shadow-[0_0_36px_rgba(52,211,153,0.85)] sm:py-2 sm:tracking-[0.15em]"

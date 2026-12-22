@@ -19,6 +19,8 @@ import { trackBeginCheckout } from "@/lib/analytics";
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string;
+  /** Pack or module name sent with the `begin_checkout` event. */
+  itemName: string;
   children: ReactNode;
   /**
    * When true, also prefetch when the link enters the viewport.
@@ -42,6 +44,7 @@ function goToCheckout(stripeUrl: string, target?: string) {
  */
 export function UnlockLink({
   href,
+  itemName,
   children,
   className,
   prefetchOnView = false,
@@ -91,7 +94,11 @@ export function UnlockLink({
     if (busy) return;
 
     const intent = parseCheckoutBuyUrl(href);
-    trackBeginCheckout({ plan: intent?.plan || "unknown", amount: intent?.amount || "0" });
+    trackBeginCheckout({
+      plan: intent?.plan || "unknown",
+      itemName,
+      amount: intent?.amount || "0",
+    });
 
     const ready = getCachedStripeCheckoutUrl(href);
     if (ready) {
