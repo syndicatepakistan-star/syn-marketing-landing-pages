@@ -9,12 +9,13 @@ import {
 } from "react";
 import {
   getCachedStripeCheckoutUrl,
+  parseCheckoutBuyUrl,
   prefetchCheckoutSession,
   resolveCheckoutSessionForClick,
   warmCheckoutConnections,
 } from "@/lib/prefetchCheckout";
 import { withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
-import { trackEvent } from "@/lib/analytics";
+import { trackBeginCheckout } from "@/lib/analytics";
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string;
@@ -89,10 +90,8 @@ export function UnlockLink({
     e.preventDefault();
     if (busy) return;
 
-    trackEvent("begin_checkout", {
-      checkout_href: href,
-      page_path: window.location.pathname,
-    });
+    const intent = parseCheckoutBuyUrl(href);
+    trackBeginCheckout({ plan: intent?.plan || "unknown", amount: intent?.amount || "0" });
 
     const ready = getCachedStripeCheckoutUrl(href);
     if (ready) {

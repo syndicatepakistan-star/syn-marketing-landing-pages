@@ -70,6 +70,28 @@ export function trackEvent(event: string, params: DataLayerEvent = {}) {
   dataLayer().push({ event, ...params });
 }
 
+/**
+ * `begin_checkout` in the same shape as the main site (Frontend-Dashboard gtmCommerce.ts),
+ * so the existing "CE - begin_checkout" GA4 / Google Ads / Meta tags and the
+ * `DLV - checkout_*` variables get the pack and its price.
+ */
+export function trackBeginCheckout(input: { plan: string; amount: string; currency?: string }) {
+  const value = Number.parseFloat(input.amount);
+  const price = Number.isFinite(value) ? value : 0;
+  const currency = (input.currency || "USD").toUpperCase();
+  const item = { item_id: input.plan, item_name: input.plan, price, quantity: 1 };
+  if (typeof window === "undefined" || !consentAllowsGtm()) return;
+  dataLayer().push({ ecommerce: null });
+  trackEvent("begin_checkout", {
+    ecommerce: { currency, value: price, items: [item] },
+    checkout_item_id: item.item_id,
+    checkout_item_name: item.item_name,
+    checkout_value: price,
+    checkout_currency: currency,
+    page_path: window.location.pathname,
+  });
+}
+
 /** SPA page view (configure a GTM Custom Event trigger on `landing_page_view`). */
 export function trackPageView(path: string) {
   trackEvent("landing_page_view", {
