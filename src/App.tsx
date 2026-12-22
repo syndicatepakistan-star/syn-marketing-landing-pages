@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { BgVideo } from "@/components/BgVideo";
 import { RouteAnalytics } from "@/components/RouteAnalytics";
 
@@ -44,6 +44,12 @@ function LandingFallback() {
   );
 }
 
+/** Keeps the query string, so creator and campaign params survive the redirect. */
+function HomeRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: "/ai-content-automation", search }} replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -52,7 +58,7 @@ export default function App() {
       <div className="relative z-10">
         <Suspense fallback={<LandingFallback />}>
           <Routes>
-            <Route path="/" element={<Navigate to="/ai-content-automation" replace />} />
+            <Route path="/" element={<HomeRedirect />} />
             <Route path="/ai-content-automation" element={<AiContentLanding />} />
             <Route path="/money-mastery" element={<MoneyMasteryLanding />} />
             <Route path="/agentic-ai" element={<AgenticAiLanding />} />
