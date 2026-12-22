@@ -136,7 +136,7 @@ export function InclusionsGrid({
               compact ? "text-[9px]" : "text-[10px] sm:text-[11px]",
             )}
           >
-            Free Founder Audit Opportunity worth $5k
+            Free Founder Audit if you claim our Guarantee
           </div>
         </div>
       </div>

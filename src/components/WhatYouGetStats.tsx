@@ -95,7 +95,7 @@ function FreeAuditPlusCell() {
         FREE Audit
       </div>
       <div className="mt-1.5 max-w-[16rem] font-mono text-[clamp(9px,2.2vw,11px)] font-medium leading-snug text-white/85">
-        Free Founder Audit Opportunity worth $5k
+        Free Founder Audit if you claim our Guarantee
       </div>
     </div>
   );
