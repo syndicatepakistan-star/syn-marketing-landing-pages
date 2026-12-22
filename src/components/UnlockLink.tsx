@@ -14,6 +14,7 @@ import {
   warmCheckoutConnections,
 } from "@/lib/prefetchCheckout";
 import { withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
+import { trackEvent } from "@/lib/analytics";
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string;
@@ -87,6 +88,11 @@ export function UnlockLink({
     // lean session create is already in flight (~1s).
     e.preventDefault();
     if (busy) return;
+
+    trackEvent("begin_checkout", {
+      checkout_href: href,
+      page_path: window.location.pathname,
+    });
 
     const ready = getCachedStripeCheckoutUrl(href);
     if (ready) {
