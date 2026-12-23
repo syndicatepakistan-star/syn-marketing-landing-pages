@@ -111,7 +111,7 @@ export function InclusionsGrid({
                 compact ? "text-[1.55rem]" : "text-[1.85rem] sm:text-[2.15rem]",
               )}
             >
-              $5k
+              $7k
             </span>
             <span
               className={cn(

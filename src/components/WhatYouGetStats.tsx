@@ -85,7 +85,7 @@ function FreeAuditPlusCell() {
     <div className="flex w-full flex-col items-center justify-center px-2 py-2.5 text-center sm:px-3 sm:py-3">
       <div className="flex items-baseline justify-center gap-1.5">
         <span className="programs-stat-neon text-[clamp(1.45rem,4.5vw,2.15rem)] font-black tabular-nums leading-none tracking-tight text-sky-400 drop-shadow-[0_0_10px_rgba(56,189,248,0.65)]">
-          $5k
+          $7k
         </span>
         <span className="font-mono text-[clamp(9px,2.2vw,11px)] font-semibold tracking-[0.04em] text-sky-300/90">
           (Worth)
