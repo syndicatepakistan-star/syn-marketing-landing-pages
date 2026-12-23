@@ -237,8 +237,8 @@ export const INVITE_OPPORTUNITIES = {
   opportunities: [
     {
       n: 1,
-      title: "A Free 1-Hour Live Business Audit with the Founder (Worth $5,000)",
-      body: "Elite operators normally pay $5,000 for this level of access. Today, your ticket is 100% free.",
+      title: "A Free 1-Hour Live Business Audit with the Founder (Worth $7,000)",
+      body: "Elite operators normally pay $7,000 for this level of access. Today, your ticket is 100% free.",
       cta: "Book Audit Now",
     },
     {
@@ -266,7 +266,7 @@ export const CLOSING_ACCESS_WINDOW = {
     { value: "11", label: "Business Models Videos" },
     { value: "11", label: "Business Behavioral Psychology Videos" },
     { value: "53", label: "Advanced Trading Videos" },
-    { value: "$5K", label: "Free Business Audit" },
+    { value: "$7K", label: "Free Business Audit" },
   ],
   privacy:
     "You may have noticed we do not broadcast The Syndicate across public social media. There is an honorable reason for this. Mass-market influencers sell to millions, instantly over-saturating their own business models and setting their students up to fail. We refuse to operate that way. To protect our members and prevent market saturation, we strictly limit who we allow inside.",
