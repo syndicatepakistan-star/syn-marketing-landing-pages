@@ -26,11 +26,12 @@ button,a.btn{font:700 16px/1 Archivo,system-ui,sans-serif;color:var(--ink);borde
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button svg{width:19px;height:19px;flex:none}
 #top{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
-#cap{min-height:46px;margin:0 0 10px;text-align:center;font-size:16px;text-wrap:balance;text-shadow:0 1px 6px #000,0 0 2px #000;display:none}
-.talking #cap{display:block}.talking #asks{display:none}
-#asks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px;pointer-events:auto}
-#asks::-webkit-scrollbar{display:none}
-#asks button{font-size:15px;font-weight:600;flex:none;padding:0 15px}
+#capbox{position:relative;height:0;z-index:4}
+#cap{position:absolute;left:0;right:0;bottom:8px;margin:auto;width:fit-content;max-width:100%;padding:8px 14px;border-radius:14px;background:#050b0ae0;text-align:center;font-size:16px;text-wrap:balance;display:none}
+.talking #cap{display:block}
+#asks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#asks button{font-size:15px;font-weight:600;padding:4px 10px;min-height:44px;border-radius:14px;white-space:normal;line-height:1.15}
+#asks button[aria-pressed=true],.locked #lock{border:2px solid var(--accent);color:var(--accent);box-shadow:0 0 16px #ffd23e66}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #row>*{min-height:54px;padding:0 10px}
 #save{background:var(--accent);color:#1b1500;border-color:transparent;font-weight:800}
@@ -39,9 +40,9 @@ button svg{width:19px;height:19px;flex:none}
 #qr{width:46px;padding:0}
 .soc{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#07100fee;border:1.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 65%,transparent);color:#fff;padding:0;opacity:0;pointer-events:auto;z-index:2;min-height:0}
 .soc svg{width:22px;height:22px}
-#size{display:none;position:absolute;right:12px;top:14px;height:210px;width:54px;border-radius:30px;background:#071110dd;flex-direction:column;align-items:center;padding:12px 0;font-weight:700;font-size:14px;gap:8px;pointer-events:auto}
+#size{display:none;position:absolute;right:12px;top:24%;height:210px;width:54px;border-radius:30px;background:#071110dd;flex-direction:column;align-items:center;padding:12px 0;font-weight:700;font-size:14px;gap:8px;pointer-events:auto}
 #size input{writing-mode:vertical-lr;direction:rtl;flex:1;width:30px;accent-color:var(--holo)}
-.ar #size{display:flex}.ar.locked #size{display:none}
+.ar #size{display:flex}#state{display:none}.ar #state{display:block;position:absolute;left:0;right:0;top:14px;margin:auto;width:fit-content;padding:7px 14px;border-radius:99px;background:#050b0acc;font-size:14px;font-weight:600}.ar #socials{display:none}.ar #cam{filter:brightness(.62)}
 .ar #room,.ar #top{display:none}.ar #cam{display:block}
 .ar #row{grid-template-columns:1.15fr 1.15fr .7fr}.ar #anywhere{display:none}#lock,#exit{display:none}.ar #lock,.ar #exit{display:inline-flex}
 .ar #row>*{font-size:15px}
@@ -66,9 +67,10 @@ dialog button{background:#06201a;border:0}
 <main id="ui">
   <div id="who"><p id="kicker"></p><h1 id="name"></h1></div>
   <div id="stage"></div>
+  <div id="state" role="status"></div>
   <label id="size">Size<input type="range" id="scale" min="0.35" max="2" step="0.01" value="1" aria-label="Hologram size"></label>
+  <div id="capbox"><p id="cap" aria-live="polite"></p></div>
   <div id="top"><button id="hear"></button><button id="qr" aria-label="Show my QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></button></div>
-  <p id="cap" aria-live="polite"></p>
   <div id="asks"></div>
   <div id="row">
     <a class="btn" id="save" href="contact.vcf">Save contact</a>
@@ -79,9 +81,9 @@ dialog button{background:#06201a;border:0}
 </main>
 <div id="toast" role="status"></div>
 <dialog id="qrbox"><div id="qrimg"></div><p>Scan to meet my hologram</p><button id="qrclose">Close</button></dialog>
-<script src="card.js?v=1"></script>
-<script src="qrcode.js?v=1"></script>
-<script src="hologram.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="card.js?v=2"></script>
+<script src="qrcode.js?v=2"></script>
+<script src="hologram.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

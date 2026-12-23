@@ -33,8 +33,8 @@ globalThis.CARD = {
   },
   questions: [
     { ask: "What do you do?", video: "", text: "This is where your real answer goes. Record one short voice memo and I'll say it in your voice." },
-    { ask: "Who is it for?", video: "", text: "Tell people who you help, in one sentence they will remember." },
-    { ask: "How do I start?", video: "", text: "Tell them the one next step. Then point them at the save contact button." },
-    { ask: "Where are you based?", video: "", text: "Say where you are, and how people usually meet or work with you." }
+    { ask: "How can you help me?", video: "", text: "Say the one thing you do for people, in a sentence they will remember." },
+    { ask: "Where can I find you?", video: "", text: "Tell them where you post and where you work, and to tap the icons beside me." },
+    { ask: "Where do I start?", video: "", text: "Give them one next step. For most people that is tapping save contact." }
   ]
 };

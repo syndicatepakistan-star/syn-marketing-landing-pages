@@ -47,13 +47,19 @@ if (idle) { holo?.source(idle); const go = () => idle.play().catch(() => {}); go
 let now = null, timers = [];
 function stop() {
   timers.forEach(clearTimeout); timers = []; if (now?.el) { now.el.pause(); now.el.onended = now.el.ontimeupdate = null; }
-  window.speechSynthesis?.cancel(); now = null; B.classList.remove("talking"); $("save").classList.remove("glow");
+  window.speechSynthesis?.cancel(); now = null; C.questions.forEach(q => q.btn?.setAttribute("aria-pressed", "false")); B.classList.remove("talking"); $("save").classList.remove("glow");
   if (holo) { holo.speaking = holo.pointing = false; holo.source(idle); } idle?.play().catch(() => {}); hearLabel();
 }
 const point = () => { $("save").classList.add("glow"); if (holo) holo.pointing = true; };
+// one sentence at a time, paced by length over the clip (or the estimated speaking time)
+function captions(c) {
+  const parts = c.text.split(/(?<=[.!?])\s+/), total = c.text.length, secs = (c.el?.duration > 0 ? c.el.duration : total / 14.5); let at = 0;
+  parts.forEach(p => { timers.push(setTimeout(() => { $("cap").textContent = p; }, at / total * secs * 1000)); at += p.length + 1; });
+  $("cap").textContent = parts[0];
+}
 function say(c) {
   const again = now === c; stop(); if (again) return;
-  now = c; B.classList.add("talking"); $("cap").textContent = c.text; if (holo) holo.speaking = true; hearLabel();
+  now = c; B.classList.add("talking"); c.btn?.setAttribute("aria-pressed", "true"); captions(c); if (holo) holo.speaking = true; hearLabel();
   if (c.el) {
     c.el.currentTime = 0; idle?.pause(); holo?.source(c.el);
     c.el.ontimeupdate = () => { if (c.pointAt && c.el.currentTime >= c.pointAt) point(); };
@@ -64,10 +70,10 @@ function say(c) {
     if (c.pointAt) timers.push(setTimeout(point, c.pointAt * 1000)); timers.push(setTimeout(done, secs * 1000 + 3500));
   }
 }
-const ICON = { play: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.500v15l12-7.500z"/></svg>', stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>', lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' };
+const ICON = { play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path fill="currentColor" stroke-linejoin="round" d="M4 9.500h3l4-3.500v12l-4-3.500H4z"/><path d="M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/></svg>', stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>', lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' };
 function hearLabel() { $("hear").innerHTML = now ? ICON.stop + "Stop" : ICON.play + "Tap to hear me"; }
 $("hear").onclick = () => now ? stop() : say(C.greeting); hearLabel();
-C.questions.forEach(q => { const b = document.createElement("button"); b.textContent = q.ask; b.onclick = () => say(q); $("asks").append(b); });
+C.questions.forEach(q => { const b = document.createElement("button"); b.textContent = q.ask; q.btn = b; b.setAttribute("aria-pressed", "false"); b.onclick = () => say(q); $("asks").append(b); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && now) stop(); });
 
 /* ---------- save contact, QR ---------- */
@@ -84,14 +90,14 @@ function matrix(a, b, g) { // device axes to world axes (Z-X'-Y'')
 }
 const mul = (m, v) => [0, 3, 6].map(i => m[i]*v[0] + m[i+1]*v[1] + m[i+2]*v[2]), mulT = (m, v) => [0, 1, 2].map(i => m[i]*v[0] + m[i+3]*v[1] + m[i+6]*v[2]);
 const focal = () => Math.max(W, H) * .82;   // close to a phone's main camera
-const lockLabel = () => { $("lock").innerHTML = ICON.lock + (ar?.anchor || ar?.fixed ? "Unlock" : "Lock me here"); };
+const lockLabel = () => { $("state").textContent = ar?.anchor || ar?.fixed ? "Locked. Look around" : "Drag me, size me, lock me"; $("lock").innerHTML = ICON.lock + (ar?.anchor || ar?.fixed ? "Move me" : "Lock me here"); };
 $("anywhere").onclick = async () => {
   stop();
   try { // iPhones ask for motion access, and only straight after a tap
     if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission().catch(() => {});
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     $("cam").srcObject = s; await $("cam").play();
-    ar = { x: W / 2, y: H * .74, k: 1, s }; $("scale").value = 1; B.classList.add("ar"); B.classList.remove("locked"); lockLabel(); toast("Drag me where you want, set my size, then lock me in.");
+    ar = { x: W / 2, y: H * .66, k: 1, s }; $("scale").value = 1; B.classList.add("ar"); B.classList.remove("locked"); lockLabel();
   } catch (e) {
     toast(inPreview ? "The camera view works once the card is on its own web address." : e.name === "NotAllowedError" ? "Allow the camera to see me in your room." : "I couldn't open the camera. The page needs https and a phone camera.");
   }
@@ -124,7 +130,7 @@ function frame(ms) {
   if (holo) { holo.foot = [x, y]; holo.H = h; holo.draw(ms); }
   const t = (ms - born) / 1000, w = Math.min(W, 520);
   for (const s of socs) {
-    const r = Math.min(1, Math.max(0, (t - 1.3 - s.i * .13) / .8)), e = 1 - (1 - r) ** 3, k = ar ? Math.min(1.1, Math.max(.6, ar.k * .8)) : 1, up = h * .2 + s.row * Math.max(h * .135, 58 * k), half = s.a.offsetWidth / 2;
+    const r = Math.min(1, Math.max(0, (t - 1.3 - s.i * .13) / .8)), e = 1 - (1 - r) ** 3, k = ar ? Math.min(1.1, Math.max(.6, ar.k * .8)) : 1, up = h * .13 + s.row * Math.max(h * .135, 58 * k), half = s.a.offsetWidth / 2;
     const dx = ar ? h * .36 : Math.min(h * .37, w / 2 - half - 8);
     s.a.style.opacity = e; s.a.style.transform = `translate(${x + s.side * dx * e - half}px,${y - up * e + Math.sin(t * 1.4 + s.i * 1.7) * 5 - half}px) scale(${(.3 + .7 * e) * k})`;
   }
