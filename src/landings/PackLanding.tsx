@@ -4,6 +4,7 @@ import { ModuleOfferCard } from "@/components/ModuleOfferCard";
 import { StickyPackHero } from "@/components/StickyPackHero";
 import { MarketingNav } from "@/components/MarketingNav";
 import { StickyCheckoutBar } from "@/components/StickyCheckoutBar";
+import { packSeo } from "@/lib/packSeo";
 import { schedulePrimaryCheckoutPrefetch } from "@/lib/prefetchCheckout";
 
 /** Money Mastery included vault → its own landing (browse all videos). */
@@ -24,15 +25,16 @@ function setMeta(selector: string, attr: string, value: string) {
 export function PackLanding({ pack }: { pack: LandingPack }) {
   // Browser tab + share tags — each landing used to inherit the AI Content title from index.html.
   useEffect(() => {
-    const tabTitle = `${pack.title} — The Syndicate`;
-    document.title = tabTitle;
-    setMeta('meta[property="og:title"]', "content", tabTitle);
-    setMeta('meta[name="twitter:title"]', "content", tabTitle);
-    const description = pack.teaser.slice(0, 160);
-    setMeta('meta[name="description"]', "content", description);
-    setMeta('meta[property="og:description"]', "content", description);
-    setMeta('meta[name="twitter:description"]', "content", description);
-  }, [pack.title, pack.teaser]);
+    const seo = packSeo(pack);
+    document.title = seo.title;
+    setMeta('meta[property="og:title"]', "content", seo.title);
+    setMeta('meta[name="twitter:title"]', "content", seo.title);
+    setMeta('meta[name="description"]', "content", seo.description);
+    setMeta('meta[property="og:description"]', "content", seo.description);
+    setMeta('meta[name="twitter:description"]', "content", seo.description);
+    setMeta('meta[property="og:url"]', "content", seo.url);
+    setMeta('link[rel="canonical"]', "href", seo.url);
+  }, [pack]);
 
   // Idle prefetch primary pack Unlock only — never demos / module cards.
   useEffect(() => {
