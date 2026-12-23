@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><base href="/hologram-card/">
+<title>Hologram business card</title>
+<meta name="claude:search" content="A digital business card for phones. A glowing mint hologram of a person stands on a projector disc, talks, answers questions, and offers a one-tap Save contact button, floating social links, a QR code and a camera view that places the hologram in the room.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060a0b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--holo:#7dffd9;--accent:#ffd23e;--ink:#eafff8;--glass:#0c1615d9;--line:#7dffd955}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#060a0b;color:var(--ink);font:500 16px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#room{position:fixed;inset:0;background:radial-gradient(38% 26% at 14% 34%,#5a2c1a66,transparent),radial-gradient(30% 20% at 88% 22%,#1c3f4a77,transparent),radial-gradient(60% 30% at 50% 88%,#0f3b3488,transparent),linear-gradient(#070b0d,#0a1213 60%,#050808)}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#holo{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:14px 16px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+#ui button,#ui a,.on{pointer-events:auto}
+#who{text-align:center;position:relative;z-index:2;text-shadow:0 0 18px #7dffd988,0 1px 2px #000}
+#who p{margin:0;color:var(--accent);font-weight:700;font-size:14px}
+h1{margin:2px 0 0;font-size:clamp(28px,8.6vw,42px);line-height:1;font-weight:900;font-stretch:115%;text-wrap:balance;color:color-mix(in srgb,var(--holo) 45%,#fff)}
+#stage{flex:1}
+button,a.btn{font:700 16px/1 Archivo,system-ui,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--glass);border-radius:99px;min-height:46px;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button svg{width:19px;height:19px;flex:none}
+#top{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+#cap{min-height:46px;margin:0 0 10px;text-align:center;font-size:16px;text-wrap:balance;text-shadow:0 1px 6px #000,0 0 2px #000;display:none}
+.talking #cap{display:block}.talking #asks{display:none}
+#asks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px;pointer-events:auto}
+#asks::-webkit-scrollbar{display:none}
+#asks button{font-size:15px;font-weight:600;flex:none;padding:0 15px}
+#row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#row>*{min-height:54px;padding:0 10px}
+#save{background:var(--accent);color:#1b1500;border-color:transparent;font-weight:800}
+#save.glow{animation:glow .7s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 5px #ffd23e55,0 0 46px 12px #ffd23ecc;transform:scale(1.04)}}
+#qr{width:46px;padding:0}
+.soc{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#07100fee;border:1.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 65%,transparent);color:#fff;padding:0;opacity:0;pointer-events:auto;z-index:2;min-height:0}
+.soc svg{width:22px;height:22px}
+#size{display:none;position:absolute;right:12px;top:14px;height:210px;width:54px;border-radius:30px;background:#071110dd;flex-direction:column;align-items:center;padding:12px 0;font-weight:700;font-size:14px;gap:8px;pointer-events:auto}
+#size input{writing-mode:vertical-lr;direction:rtl;flex:1;width:30px;accent-color:var(--holo)}
+.ar #size{display:flex}.ar.locked #size{display:none}
+.ar #room,.ar #top{display:none}.ar #cam{display:block}
+.ar #row{grid-template-columns:1.15fr 1.15fr .7fr}.ar #anywhere{display:none}#lock,#exit{display:none}.ar #lock,.ar #exit{display:inline-flex}
+.ar #row>*{font-size:15px}
+.ar #who{position:fixed;left:0;top:0;width:300px}.ar h1{font-size:30px}
+#toast{position:fixed;left:16px;right:16px;top:16px;margin:auto;max-width:400px;padding:14px 18px;border-radius:18px;background:#eafff8;color:#06201a;text-align:center;font-weight:600;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:26px;padding:22px;background:#eafff8;color:#06201a;text-align:center;width:min(340px,88vw)}
+dialog::backdrop{background:#020606d9}
+dialog svg{width:100%;height:auto;display:block;border-radius:10px}
+dialog p{margin:14px 0;font-weight:700;overflow-wrap:anywhere}
+dialog button{background:#06201a;border:0}
+@media(max-width:379px){#anywhere svg,#lock svg{display:none}}
+@media(max-height:620px){#stage~*{margin-bottom:6px}.soc{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){#save.glow{animation:none;box-shadow:0 0 0 5px #ffd23e88}}
+</style>
+</head>
+<body>
+<div id="room"></div>
+<video id="cam" playsinline muted></video>
+<canvas id="holo" aria-label="Hologram"></canvas>
+<div id="socials"></div>
+<main id="ui">
+  <div id="who"><p id="kicker"></p><h1 id="name"></h1></div>
+  <div id="stage"></div>
+  <label id="size">Size<input type="range" id="scale" min="0.35" max="2" step="0.01" value="1" aria-label="Hologram size"></label>
+  <div id="top"><button id="hear"></button><button id="qr" aria-label="Show my QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></button></div>
+  <p id="cap" aria-live="polite"></p>
+  <div id="asks"></div>
+  <div id="row">
+    <a class="btn" id="save" href="contact.vcf">Save contact</a>
+    <button id="anywhere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 7l4.5 2.5v5L12 17l-4.500-2.500v-5z"/></svg>Put me anywhere</button>
+    <button id="lock"></button>
+    <button id="exit">Exit</button>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="qrbox"><div id="qrimg"></div><p>Scan to meet my hologram</p><button id="qrclose">Close</button></dialog>
+<script src="card.js?v=1"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="hologram.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
