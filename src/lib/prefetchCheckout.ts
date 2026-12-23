@@ -6,6 +6,7 @@
  * and navigates to Stripe-hosted Checkout when ready.
  */
 
+import { emailCampaignCheckoutFields, getEmailCampaign } from "@/lib/emailCampaign";
 import { grinCacheKey, grinCheckoutFields } from "@/lib/grin";
 import { stripeTestCheckoutFields } from "@/lib/stripeTestMode";
 
@@ -31,7 +32,7 @@ export type CheckoutIntent = {
 function cacheKey(plan: string, amount: string) {
   // Include test email so live vs test sessions never share a cache entry.
   const testEmail = stripeTestCheckoutFields().email || "";
-  return `${plan}::${amount}::${testEmail}::${grinCacheKey()}`;
+  return `${plan}::${amount}::${testEmail}::${grinCacheKey()}::${getEmailCampaign()}`;
 }
 
 /** DNS/TLS warm only — does not load stripe.js or create a session. */
@@ -122,6 +123,7 @@ export function prefetchCheckoutSession(buyHref: string): Promise<string | null>
           currency: "USD",
           ...stripeTestCheckoutFields(),
           ...grinCheckoutFields(),
+          ...emailCampaignCheckoutFields(),
         }),
         credentials: "omit",
         mode: "cors",

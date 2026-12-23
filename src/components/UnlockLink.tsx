@@ -16,6 +16,7 @@ import {
 } from "@/lib/prefetchCheckout";
 import { withStripeTestEmailOnBuyUrl } from "@/lib/stripeTestMode";
 import { trackBeginCheckout } from "@/lib/analytics";
+import { withEmailCampaign } from "@/lib/emailCampaign";
 import { withGrinParams } from "@/lib/grin";
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
@@ -116,7 +117,7 @@ export function UnlockLink({
       }
       // Prefetch failed / timed out — same destination as the original href
       // (with stripe_test_email when this browser is armed for QA).
-      const fallback = withGrinParams(withStripeTestEmailOnBuyUrl(href));
+      const fallback = withEmailCampaign(withGrinParams(withStripeTestEmailOnBuyUrl(href)));
       if (target === "_blank") {
         window.open(fallback, "_blank", "noopener,noreferrer");
       } else {
@@ -125,7 +126,7 @@ export function UnlockLink({
     });
   };
 
-  const displayHref = withGrinParams(withStripeTestEmailOnBuyUrl(href));
+  const displayHref = withEmailCampaign(withGrinParams(withStripeTestEmailOnBuyUrl(href)));
 
   return (
     <a

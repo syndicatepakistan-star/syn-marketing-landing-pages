@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { MobileGuaranteeStrip } from "@/components/MobileGuaranteeStrip";
 import { PressLogosStrip } from "@/components/PressLogosStrip";
 import { UnlockLink } from "@/components/UnlockLink";
+import { withEmailCampaign } from "@/lib/emailCampaign";
 import { withGrinParams } from "@/lib/grin";
 
 const SITE = "https://the-syndicate.com";
@@ -91,7 +92,7 @@ export function MarketingNav({
               </button>
 
               <a
-                href={withGrinParams(`${SITE}/`)}
+                href={withEmailCampaign(withGrinParams(`${SITE}/`))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mx-auto inline-flex shrink-0 items-center transition duration-200 hover:opacity-90"
@@ -125,7 +126,7 @@ export function MarketingNav({
                 {LEFT_NAV.map((item) => (
                   <a
                     key={item.href}
-                    href={withGrinParams(item.href)}
+                    href={withEmailCampaign(withGrinParams(item.href))}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={desktopLinkClass}
@@ -140,7 +141,7 @@ export function MarketingNav({
               </nav>
 
               <a
-                href={withGrinParams(`${SITE}/`)}
+                href={withEmailCampaign(withGrinParams(`${SITE}/`))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mx-6 inline-flex shrink-0 items-center transition duration-200 hover:opacity-90 hover:drop-shadow-[0_0_14px_rgba(245,200,20,0.35)] xl:mx-10"
@@ -162,7 +163,7 @@ export function MarketingNav({
                 {RIGHT_NAV.map((item) => (
                   <a
                     key={item.href}
-                    href={withGrinParams(item.href)}
+                    href={withEmailCampaign(withGrinParams(item.href))}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={desktopLinkClass}
@@ -199,7 +200,7 @@ export function MarketingNav({
                 {ALL_NAV.map((item) => (
                   <a
                     key={item.href}
-                    href={withGrinParams(item.href)}
+                    href={withEmailCampaign(withGrinParams(item.href))}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-12 items-center rounded-xl px-3 font-mono text-[13px] font-bold uppercase tracking-[0.14em] text-white/85 transition hover:bg-white/5 hover:text-emerald-200"

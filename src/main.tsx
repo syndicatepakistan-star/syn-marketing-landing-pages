@@ -4,6 +4,7 @@ import App from "./App";
 import { armStripeTestEmailFromLocation } from "./lib/stripeTestMode";
 import { initAnalytics } from "./lib/analytics";
 import { initGrin } from "./lib/grin";
+import { initEmailCampaign } from "./lib/emailCampaign";
 import "./index.css";
 
 // `?stripe_test_email=allowlisted@…` → Unlock CTAs use Stripe test Checkout.
@@ -14,6 +15,9 @@ initAnalytics();
 
 // GRIN creator tracking. Not deferred: it must see the creator link the visitor landed on.
 initGrin();
+
+// Remembers which email offer the visitor came from.
+initEmailCampaign();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
