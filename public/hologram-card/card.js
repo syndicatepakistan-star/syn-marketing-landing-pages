@@ -17,7 +17,7 @@ globalThis.CARD = {
 
   // Icons that float beside the hologram. type: youtube instagram facebook linkedin x tiktok whatsapp web
   links: [
-    { type: "youtube", url: "" }, { type: "instagram", url: "" }, { type: "facebook", url: "" },
+    { type: "youtube", url: "" }, { type: "instagram", url: "https://www.instagram.com/followthesyndicate/" }, { type: "facebook", url: "" },
     { type: "linkedin", url: "" }, { type: "x", url: "" }, { type: "web", url: "" }
   ],
 

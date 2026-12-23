@@ -4,7 +4,7 @@
 <body><main><h1>Set up my tap card</h1><p>The link that goes on the card:<br><code id="u"></code></p><button id="copy">Copy link</button><button id="w" hidden>Write to NFC card</button><p id="s" role="status"></p>
 <div id="q"></div><h2>On an iPhone</h2><ol><li>Install the free NFC Tools app by wakdev.</li><li>Tap Write, then Add a record, then URL.</li><li>Paste the link, tap Write, and hold the blank card to the top of the phone.</li><li>Close the app and tap the card on a phone to test it.</li></ol>
 <p>Buy blank cards marked NTAG213, NTAG215 or NTAG216. Don't lock the card until you are sure the link is final, because locking can't be undone.</p></main>
-<script src="card.js?v=2"></script><script src="qrcode.js?v=2"></script><script>{
+<script src="card.js?v=3"></script><script src="qrcode.js?v=3"></script><script>{
 const $=i=>document.getElementById(i),u=CARD.url||new URL("./",location.href).href;$("u").textContent=u;
 const q=qrcode(0,"Q");q.addData(u);q.make();$("q").innerHTML=q.createSvgTag({cellSize:8,margin:32,scalable:true});
 $("copy").onclick=()=>navigator.clipboard.writeText(u).then(()=>$("s").textContent="Copied.",()=>$("s").textContent="Press and hold the link to copy it.");
