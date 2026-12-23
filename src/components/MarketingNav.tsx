@@ -6,6 +6,7 @@ import { withEmailCampaign } from "@/lib/emailCampaign";
 import { withGrinParams } from "@/lib/grin";
 
 const SITE = "https://the-syndicate.com";
+const AFFILIATE_HREF = `${SITE}/affiliate`;
 
 /** Same labels/routes as Frontend-Dashboard RadialNav / marketing-nav-routes. */
 const LEFT_NAV = [
@@ -17,10 +18,8 @@ const LEFT_NAV = [
 const RIGHT_NAV = [
   { label: "What You Get", href: `${SITE}/what-you-get` },
   { label: "Our Methods", href: `${SITE}/our-methods` },
-  { label: "Affiliate", href: `${SITE}/affiliate` },
+  { label: "Affiliate", href: AFFILIATE_HREF },
 ] as const;
-
-const ALL_NAV = [...LEFT_NAV, ...RIGHT_NAV] as const;
 
 const desktopLinkClass =
   "group relative inline-flex min-h-11 shrink-0 items-center px-1 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/80 transition duration-200 hover:text-emerald-200 xl:text-[13px]";
@@ -28,10 +27,13 @@ const desktopLinkClass =
 export function MarketingNav({
   checkoutUrl,
   itemName,
+  hideAffiliate = false,
 }: {
   checkoutUrl: string;
   itemName: string;
+  hideAffiliate?: boolean;
 }) {
+  const rightNav = RIGHT_NAV.filter((item) => !(hideAffiliate && item.href === AFFILIATE_HREF));
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
 
@@ -160,7 +162,7 @@ export function MarketingNav({
                 className="flex min-w-0 flex-1 items-center justify-start gap-4 xl:gap-7"
                 aria-label="Primary right"
               >
-                {RIGHT_NAV.map((item) => (
+                {rightNav.map((item) => (
                   <a
                     key={item.href}
                     href={withEmailCampaign(withGrinParams(item.href))}
@@ -197,7 +199,7 @@ export function MarketingNav({
               aria-label="Site navigation"
             >
               <nav className="landing-shell flex flex-col gap-1 py-4" aria-label="Mobile">
-                {ALL_NAV.map((item) => (
+                {[...LEFT_NAV, ...rightNav].map((item) => (
                   <a
                     key={item.href}
                     href={withEmailCampaign(withGrinParams(item.href))}
