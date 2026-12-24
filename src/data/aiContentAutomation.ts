@@ -53,7 +53,7 @@ export const AI_CONTENT_PACK: LandingPack = {
     { value: "29", unit: "Videos", label: "No. of Videos", tone: "gold" },
     { value: "28", unit: "Projects", label: "Real Project Builds", tone: "green" },
     { value: "13", unit: "Hrs", label: "Watch Time", tone: "pink" },
-    { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
+    { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
   teaser:
     "Launching a high-performing video channel no longer requires on-camera appearances, expensive studio hardware, or years of manual video-editing experience. The AI Content Automation Pack provides a complete, step-by-step production system for turning structured ideas into polished short-form videos, visual explainers, and long-form documentaries—entirely from your computer.",
