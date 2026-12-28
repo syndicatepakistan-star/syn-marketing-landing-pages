@@ -22,7 +22,7 @@ const RIGHT_NAV = [
 ] as const;
 
 const desktopLinkClass =
-  "group relative inline-flex min-h-11 shrink-0 items-center px-1 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/80 transition duration-200 hover:text-emerald-200 xl:text-[13px]";
+  "group relative inline-flex min-h-11 shrink-0 items-center px-1 font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-white/80 transition duration-200 hover:text-emerald-200 2xl:text-[13px]";
 
 export function MarketingNav({
   checkoutUrl,
@@ -53,7 +53,7 @@ export function MarketingNav({
 
   useEffect(() => {
     const onResize = () => {
-      if (window.matchMedia("(min-width: 1024px)").matches) setMenuOpen(false);
+      if (window.matchMedia("(min-width: 1280px)").matches) setMenuOpen(false);
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -68,9 +68,9 @@ export function MarketingNav({
 
       <div>
         <header className="relative z-50 border-b border-white/10 bg-black/70 backdrop-blur-md">
-          <div className="landing-shell flex items-center gap-3 py-3 md:gap-4 md:py-3.5 lg:py-4">
+          <div className="landing-shell flex items-center gap-3 py-3 md:gap-4 md:py-3.5 xl:!w-[calc(100%-2.5rem)] xl:max-w-[1440px] xl:py-4">
             {/* Phone / tablet: menu + logo + CTA */}
-            <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+            <div className="flex min-w-0 flex-1 items-center gap-2 xl:hidden">
               <button
                 type="button"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/50 text-white transition hover:border-emerald-300/50 hover:text-emerald-200"
@@ -119,10 +119,10 @@ export function MarketingNav({
               </UnlockLink>
             </div>
 
-            {/* Desktop: full nav row */}
-            <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex xl:gap-4">
+            {/* Desktop: full nav row. Starts at 1280px: below that the links overlap the Unlock button. */}
+            <div className="hidden min-w-0 flex-1 items-center gap-3 xl:flex 2xl:gap-4">
               <nav
-                className="flex min-w-0 flex-1 items-center justify-end gap-4 xl:gap-7"
+                className="flex min-w-0 flex-1 items-center justify-end gap-4 2xl:gap-7"
                 aria-label="Primary left"
               >
                 {LEFT_NAV.map((item) => (
@@ -146,7 +146,7 @@ export function MarketingNav({
                 href={withEmailCampaign(withGrinParams(`${SITE}/`))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mx-6 inline-flex shrink-0 items-center transition duration-200 hover:opacity-90 hover:drop-shadow-[0_0_14px_rgba(245,200,20,0.35)] xl:mx-10"
+                className="mx-6 inline-flex shrink-0 items-center transition duration-200 hover:opacity-90 hover:drop-shadow-[0_0_14px_rgba(245,200,20,0.35)] 2xl:mx-10"
               >
                 <img
                   src="/assets/logo-nav.webp"
@@ -159,7 +159,7 @@ export function MarketingNav({
               </a>
 
               <nav
-                className="flex min-w-0 flex-1 items-center justify-start gap-4 xl:gap-7"
+                className="flex min-w-0 flex-1 items-center justify-start gap-4 2xl:gap-7"
                 aria-label="Primary right"
               >
                 {rightNav.map((item) => (
@@ -193,7 +193,7 @@ export function MarketingNav({
           {menuOpen ? (
             <div
               id={menuId}
-              className="border-t border-white/10 bg-black/95 lg:hidden"
+              className="border-t border-white/10 bg-black/95 xl:hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Site navigation"
@@ -228,7 +228,7 @@ export function MarketingNav({
       {menuOpen ? (
         <button
           type="button"
-          className="fixed inset-0 z-30 bg-black/55 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/55 xl:hidden"
           aria-label="Close menu overlay"
           onClick={() => setMenuOpen(false)}
         />

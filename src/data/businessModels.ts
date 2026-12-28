@@ -79,7 +79,7 @@ export const BUSINESS_MODELS_PACK: LandingPack = {
     { value: "11", unit: "Models", label: "Real Businesses", tone: "gold" },
     { value: "50", unit: "Projects", label: "Build Projects", tone: "green" },
     { value: "$175", unit: "", label: "Unlock All", tone: "pink" },
-    { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
+    { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
   teaser:
     "Eleven real-world business model blueprints for building and monetising digital businesses — practical operator systems, not theory lectures.",
