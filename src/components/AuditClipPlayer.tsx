@@ -46,7 +46,7 @@ export function AuditClipPlayer({ clip, frameStyle }: Props) {
       setPhase((p) => (p === "playing" ? p : "ready"));
       return;
     }
-    el.preload = "auto";
+    el.preload = "metadata";
     el.src = clip.src;
     try {
       el.load();

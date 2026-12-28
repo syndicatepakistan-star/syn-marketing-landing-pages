@@ -54,6 +54,35 @@ const MARCUS_AUDIT_CHAPTERS: VideoChapterTrack = {
   ],
 };
 
+/**
+ * Demetrius audit (26:51 / 1611.1s). Chapter marks written from a full transcript
+ * of this file, at the second each topic starts.
+ */
+const DEMETRIUS_AUDIT_CHAPTERS: VideoChapterTrack = {
+  designDurationSeconds: 1611,
+  chapters: [
+    { at: 0, title: "Intro" },
+    { at: 38, title: "Demetrius’s decision-making app" },
+    { at: 151, title: "How the AI model was trained" },
+    { at: 252, title: "Business background" },
+    { at: 393, title: "Running a property business full time" },
+    { at: 504, title: "Lessons from the last business" },
+    { at: 562, title: "Where the business advice comes from" },
+    { at: 657, title: "Stress testing your ideas" },
+    { at: 786, title: "The 12-month revenue goal" },
+    { at: 887, title: "The one thing needed to level up" },
+    { at: 970, title: "Finding talent without a budget" },
+    { at: 1053, title: "Survive first, scale later" },
+    { at: 1122, title: "Let customers fund your growth" },
+    { at: 1223, title: "A strong niche and partnership" },
+    { at: 1271, title: "Why to skip paid social ads" },
+    { at: 1308, title: "Start small to build a monopoly" },
+    { at: 1416, title: "Serve the market and solve its problems" },
+    { at: 1499, title: "Take the app to market now" },
+    { at: 1554, title: "Next steps and close" },
+  ],
+};
+
 /** Ten hero slots; `null` renders a "Clip N" placeholder. */
 export const FOUNDER_AUDIT_CLIPS: readonly (FounderAuditClip | null)[] = [
   {
@@ -66,7 +95,11 @@ export const FOUNDER_AUDIT_CLIPS: readonly (FounderAuditClip | null)[] = [
     title: "Marcus audit",
     chapterTrack: MARCUS_AUDIT_CHAPTERS,
   },
-  null,
+  {
+    src: "https://cdn.the-syndicate.com/Founder%20Audit/Demetrius%20Audit%20-%20Vertical%20Format-compressed.mp4",
+    title: "Demetrius audit",
+    chapterTrack: DEMETRIUS_AUDIT_CHAPTERS,
+  },
   null,
   null,
   null,
