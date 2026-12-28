@@ -1,6 +1,4 @@
-# Hologram business card. The media must stay cacheable by the host's edge: iPhones only play
-# video and sound served with partial (range) responses, and the edge gives those only for cached files.
-# Everything else in /card/ uses the host's default, which checks for a new version on each visit.
+# Hologram business card. Its media may be cached for a day. Everything else in /card/ uses the host's default, which checks for a new version on each visit.
 /card/contact.vcf
   Content-Type: text/vcard; charset=utf-8
 

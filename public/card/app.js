@@ -40,9 +40,14 @@ const socs = list.map((l, i) => {
 });
 
 /* ---------- playing clips ---------- */
-const clip = (src, loop) => { if (!src) return null; const v = document.createElement("video"); v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.loop = !!loop; v.muted = !!loop; return v; };
+// iPhones only play media served with partial (range) responses, which the host gives only for files its edge has cached.
+// So the page downloads each file itself and plays the copy. If that fails, the plain address is used.
+const copies = new Map(), ready = new Map();
+const copy = src => { if (!copies.has(src)) copies.set(src, fetch(src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => { const u = URL.createObjectURL(b); ready.set(src, u); return u; }).catch(() => src)); return copies.get(src); };
+const clip = (src, loop) => { if (!src) return null; const v = document.createElement("video"); if (loop) copy(src).then(u => { v.src = u; if (!now?.el) v.play().catch(() => {}); }); else v.src = src; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.loop = !!loop; v.muted = !!loop; return v; };
 const voice = C.greeting.video ? null : globalThis.VOICE;   // spoken greeting made by notes/voice.py
-let sound = null; const getSound = () => { if (voice && !sound) { sound = new Audio(voice.src); sound.preload = "auto"; } return sound; };
+let sound = null; const getSound = () => { if (voice) { const u = ready.get(voice.src) || voice.src; if (!sound) { sound = new Audio(u); sound.preload = "auto"; } else if (sound.paused && ready.has(voice.src) && sound.src !== u) sound.src = u; } return sound; };
+if (voice) copy(voice.src);
 [C.greeting, ...C.questions].forEach(c => c.el = clip(c.video));
 let now = null, timers = [];
 // Standing clips ("looks"). With more than one, each plays through, then he glitches into the next. A tap on him skips ahead.
@@ -54,7 +59,7 @@ function nextLook() {
   const wait = setTimeout(() => { if (swapping) { swapping = false; el.pause(); from.currentTime = 0; from.play().catch(() => {}); } }, 6000);   // slow connection: repeat this look
   el.play().then(() => { if (!swapping) return el.pause(); clearTimeout(wait); swapping = false; from.pause(); at = i; idle = el; if (now) return el.pause(); holo?.source(el); look((i + 1) % looks.length); }).catch(() => { clearTimeout(wait); swapping = false; });
 }
-if (looks.length) { idle = look(0); holo?.source(idle); if (C.video.poster) holo?.poster(C.video.poster); idle.addEventListener("playing", getSound, { once: true }); const go = () => idle.play().catch(() => {}); go(); addEventListener("pointerdown", go, { once: true }); idle.addEventListener("playing", () => looks.length > 1 && look(1), { once: true }); }
+if (looks.length) { idle = look(0); holo?.source(idle); if (C.video.poster) holo?.poster(C.video.poster); idle.addEventListener("playing", () => voice && copy(voice.src).then(getSound), { once: true }); const go = () => idle.play().catch(() => {}); go(); addEventListener("pointerdown", go, { once: true }); idle.addEventListener("playing", () => looks.length > 1 && look(1), { once: true }); }
 function stop() {
   timers.forEach(clearTimeout); timers = []; if (now?.el) { now.el.pause(); now.el.onended = now.el.ontimeupdate = null; } if (sound) { sound.onended = sound.onerror = null; sound.pause(); }
   window.speechSynthesis?.cancel(); now = null; C.questions.forEach(q => q.btn?.setAttribute("aria-pressed", "false")); B.classList.remove("talking"); $("save").classList.remove("glow");
