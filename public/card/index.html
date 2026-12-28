@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/card/"><!-- the page answers at /card and /card/, so its files need a fixed home -->
+<title>The Syndicate</title>
+<meta name="description" content="Meet The Syndicate's hologram, then save the contact.">
+<link rel="canonical" href="https://thesyndicatecreators.org/card">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thesyndicatecreators.org/card">
+<meta property="og:title" content="The Syndicate">
+<meta property="og:description" content="Meet The Syndicate's hologram, then save the contact.">
+<meta property="og:image" content="https://thesyndicatecreators.org/favicon-192.png">
+<meta name="claude:search" content="A digital business card for phones. A glowing mint hologram of a person stands on a projector disc, talks, links to the website, free diagnosis, programs and profile, and offers a one-tap Save contact button, floating social links, a QR code and a camera view that places the hologram in the room.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a0b">
+<link rel="preload" as="font" type="font/woff2" href="fonts/Thryon.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/CSDaineMono-Regular.woff2" crossorigin>
+<link rel="preload" as="image" href="media/founder-final.jpg">
+<style>
+/* The Syndicate's own fonts, as on the-syndicate.com: Thryon for the name, CS Daine Mono for everything else */
+@font-face{font-family:Thryon;src:url(fonts/Thryon.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"CS Daine Mono";src:url(fonts/CSDaineMono-Regular.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--holo:#7dffd9;--accent:#ffd23e;--ink:#eafff8;--glass:#0c1615ee;--line:#7dffd955;--gold:232 201 106;--cyan:34 211 238;--pink:217 70 239;--lime:163 230 53;--violet:167 139 250;--orange:251 146 60;--mono:"CS Daine Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#060a0b;color:var(--ink);font:400 15px/1.4 var(--mono);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#room{position:fixed;inset:0;background:radial-gradient(38% 26% at 14% 34%,#5a2c1a66,transparent),radial-gradient(30% 20% at 88% 22%,#1c3f4a77,transparent),radial-gradient(60% 30% at 50% 88%,#0f3b3488,transparent),linear-gradient(#070b0d,#0a1213 60%,#050808)}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#holo{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:14px 16px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+#ui button,#ui a,.on{pointer-events:auto}
+#who{text-align:center;position:relative;z-index:2;padding-top:4px}
+h1{margin:0;font:400 clamp(30px,9.5vw,46px)/1.1 Thryon,sans-serif;font-synthesis:none;letter-spacing:.04em;margin-right:-.04em;text-transform:uppercase;color:#ffe9a3;text-shadow:0 0 10px rgb(var(--gold)/.8),0 0 26px rgb(212 175 57/.5),0 1px 2px #000}
+#stage{flex:1}
+button,a.btn{--n:125 255 217;font:400 13.12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,rgb(var(--n)) 45%,#fff);border:2px solid rgb(var(--n)/.8);background:#000d;border-radius:10px;text-shadow:0 0 10px rgb(var(--n)/.55);box-shadow:0 0 14px rgb(var(--n)/.42),0 0 30px rgb(var(--n)/.16),inset 0 0 12px rgb(var(--n)/.14);transition:background .15s,transform .15s;min-height:46px;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:active,a.btn:active{background:rgb(var(--n)/.28);transform:scale(.97)}
+button svg{width:19px;height:19px;flex:none}
+#top{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+#capbox{position:relative;height:0;z-index:4}
+#cap{position:absolute;left:0;right:0;bottom:8px;margin:auto;width:fit-content;max-width:100%;padding:8px 12px;border-radius:12px;background:#050b0ae0;text-align:center;font-size:14px;text-wrap:balance;display:none}
+.talking #cap{display:block}.talking #cap:empty{display:none}
+#cap span{opacity:.45;transition:opacity .15s}#cap .said{opacity:1}
+#asks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#asks button,#asks a{padding:4px 6px;min-height:46px;white-space:normal;line-height:1.15}
+#asks button[aria-pressed=true],.locked #lock{border:2px solid var(--accent);color:var(--accent);box-shadow:0 0 16px #ffd23e66}
+#row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#row>*{min-height:54px;padding:0 6px}#anywhere,#lock{--n:var(--orange);font-size:12px;letter-spacing:.08em;gap:6px}#exit{--n:var(--pink)}
+#save{--n:255 210 62;background:var(--accent);color:#1b1500;border-color:#fff3b8;font-weight:700;text-shadow:none;box-shadow:0 0 16px rgb(var(--n)/.7),0 0 40px rgb(var(--n)/.3)}#save:active{background:#ffe48a}
+#save.glow{animation:glow .7s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 5px #ffd23e55,0 0 46px 12px #ffd23ecc;transform:scale(1.04)}}
+#qr{width:46px;padding:0}
+.soc{position:fixed;left:0;top:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#07100fee;border:1.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 65%,transparent);color:#fff;padding:0;opacity:0;pointer-events:auto;z-index:2;min-height:0;letter-spacing:0}
+.soc svg{width:22px;height:22px}
+#size{display:none;position:absolute;right:12px;top:24%;height:210px;width:54px;border-radius:30px;background:#071110dd;flex-direction:column;align-items:center;padding:12px 0;font-size:13px;gap:8px;pointer-events:auto}
+#size input{writing-mode:vertical-lr;direction:rtl;flex:1;width:30px;accent-color:var(--holo)}
+.ar #size{display:flex}#state{display:none}.ar #state{display:block;position:absolute;left:0;right:0;top:14px;margin:auto;width:fit-content;padding:7px 14px;border-radius:99px;background:#050b0acc;font-size:13px;white-space:nowrap}.ar #socials{display:none}.ar #cam{filter:brightness(.62)}
+.ar #room,.ar #top{display:none}.ar #cam{display:block}
+.ar #row{grid-template-columns:1.15fr 1.15fr .7fr}.ar #anywhere{display:none}#lock,#exit{display:none}.ar #lock,.ar #exit{display:inline-flex}
+.ar #row>*{font-size:11.5px;letter-spacing:.04em}
+.ar #who{position:fixed;left:0;top:0;width:300px}.ar h1{font-size:28px}
+#toast{position:fixed;left:16px;right:16px;top:16px;margin:auto;max-width:400px;padding:14px 18px;border-radius:18px;background:#eafff8;color:#06201a;text-align:center;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:none}
+dialog{border:0;border-radius:26px;padding:22px;background:#eafff8;color:#06201a;text-align:center;width:min(340px,88vw)}
+dialog::backdrop{background:#020606d9}
+dialog svg{width:100%;height:auto;display:block;border-radius:10px}
+dialog p{margin:14px 0;font-weight:700;overflow-wrap:anywhere}
+dialog button{color:#c9fff0}
+@media(max-width:379px){#anywhere svg,#lock svg{display:none}}
+@media(max-height:620px){#stage~*{margin-bottom:6px}.soc{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){#save.glow{animation:none;box-shadow:0 0 0 5px #ffd23e88}}
+</style>
+</head>
+<body>
+<div id="room"></div>
+<video id="cam" playsinline muted></video>
+<canvas id="holo" aria-label="Hologram"></canvas>
+<div id="socials"></div>
+<main id="ui">
+  <div id="who"><h1 id="name"></h1></div>
+  <div id="stage"></div>
+  <div id="state" role="status"></div>
+  <label id="size">Size<input type="range" id="scale" min="0.35" max="2" step="0.01" value="1" aria-label="Hologram size"></label>
+  <div id="capbox"><p id="cap" aria-live="polite"></p></div>
+  <div id="top"><button id="hear"></button><button id="qr" aria-label="Show my QR code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></button></div>
+  <div id="asks"></div>
+  <div id="row">
+    <a class="btn" id="save" href="contact.vcf">Save contact</a>
+    <button id="anywhere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 7l4.5 2.5v5L12 17l-4.500-2.500v-5z"/></svg>Put me anywhere</button>
+    <button id="lock"></button>
+    <button id="exit">Exit</button>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="qrbox"><div id="qrimg"></div><p>Scan to meet my hologram</p><button id="qrclose">Close</button></dialog>
+<script src="card.js"></script>
+<script src="voice.js"></script>
+<script src="hologram.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

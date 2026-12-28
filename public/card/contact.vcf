@@ -1,0 +1,15 @@
+BEGIN:VCARD
+VERSION:3.0
+N:;;;;
+FN:The Syndicate
+ORG:The Syndicate
+X-ABShowAs:COMPANY
+item1.URL:https://the-syndicate.com
+item1.X-ABLabel:Website
+item2.URL:https://thesyndicatecreators.org/card
+item2.X-ABLabel:Hologram card
+item3.URL:https://www.instagram.com/followthesyndicate
+item3.X-ABLabel:Instagram
+item4.URL:https://www.tiktok.com/@followthesyndicate
+item4.X-ABLabel:TikTok
+END:VCARD

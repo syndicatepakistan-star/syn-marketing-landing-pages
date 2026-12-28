@@ -1,3 +1,15 @@
+# Hologram business card. Its file names never change, so they must not be cached for a year.
+# Keep these rules above the /*.js rule.
+/card/contact.vcf
+  Content-Type: text/vcard; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+/card/media/*
+  Cache-Control: public, max-age=86400
+
+/card/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Cloudflare Pages / compatible static hosts — long-cache hashed & static assets
 /assets/*
   Cache-Control: public, max-age=2592000, immutable

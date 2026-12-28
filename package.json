@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "card:contact": "node scripts/build-card-contact.mjs",
     "warm:demos": "node scripts/warm-cdn-demos.mjs"
   },
   "devDependencies": {

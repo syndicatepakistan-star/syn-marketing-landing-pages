@@ -29,3 +29,11 @@ Open http://localhost:5174/ai-content-automation
 1. Copy data from `Frontend-Dashboard` catalogs into `src/data/<pack>.ts`
 2. Add `src/landings/<pack>/…`
 3. Register the route in `src/App.tsx`
+
+## Hologram business card
+
+`public/card/` is a standalone page at https://thesyndicatecreators.org/card. It shares no code with the landings.
+The printed NFC card and QR code point at this address, so it must never move.
+
+- Name, links, phone and email: `public/card/card.js`, then `npm run card:contact` to rebuild the saved contact
+- NFC writing helper: `/card/setup.html`

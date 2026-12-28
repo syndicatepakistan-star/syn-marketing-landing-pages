@@ -1,7 +1,7 @@
 import { defineConfig, runnerImport, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
@@ -63,8 +63,23 @@ function landingSeoPages(): Plugin {
   };
 }
 
+/**
+ * The hologram business card is a standalone page in `public/card/`, separate from the React app.
+ * The host serves `<name>.html` at `/<name>`, so this copy makes `/card` work without a trailing slash.
+ */
+function hologramCardPage(): Plugin {
+  return {
+    name: "hologram-card-page",
+    apply: "build",
+    async writeBundle(options) {
+      const outDir = options.dir ?? "dist";
+      await copyFile(path.join(outDir, "card", "index.html"), path.join(outDir, "card.html"));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), landingSeoPages()],
+  plugins: [react(), tailwindcss(), landingSeoPages(), hologramCardPage()],
   resolve: { alias },
   server: {
     port: 5174,

@@ -1,0 +1,2 @@
+# Contact cards need CRLF line endings on every machine
+public/card/contact.vcf -text
