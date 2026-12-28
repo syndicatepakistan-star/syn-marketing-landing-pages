@@ -36,7 +36,7 @@ export const BUSINESS_BEHAVIOURAL_PSYCHOLOGY_PACK: LandingPack = {
     { value: "11", unit: "Programmes", label: "Behaviour Stack", tone: "gold" },
     { value: "93", unit: "Videos", label: "No. of Videos", tone: "green" },
     { value: "$199", unit: "", label: "Unlock All", tone: "pink" },
-    { value: "$10k+", unit: "", label: "Earn Atleast", tone: "violet" },
+    { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
   teaser:
     "Business fails when behaviour fails. These 11 programmes install the operator psychology elite operators use under pressure — discipline, risk doctrine, consistency, and capital philosophy matched to real execution.",
