@@ -1,14 +1,11 @@
-# Hologram business card. Its file names never change, so they must not be cached for a year.
-# Keep these rules above the /*.js rule.
+# Hologram business card. The media must stay cacheable by the host's edge: iPhones only play
+# video and sound served with partial (range) responses, and the edge gives those only for cached files.
+# Everything else in /card/ uses the host's default, which checks for a new version on each visit.
 /card/contact.vcf
   Content-Type: text/vcard; charset=utf-8
-  Cache-Control: public, max-age=0, must-revalidate
 
 /card/media/*
   Cache-Control: public, max-age=86400
-
-/card/*
-  Cache-Control: public, max-age=0, must-revalidate
 
 # Cloudflare Pages / compatible static hosts — long-cache hashed & static assets
 /assets/*
