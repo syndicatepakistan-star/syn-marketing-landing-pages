@@ -28,10 +28,13 @@ export function MarketingNav({
   checkoutUrl,
   itemName,
   hideAffiliate = false,
+  compact = false,
 }: {
   checkoutUrl: string;
   itemName: string;
   hideAffiliate?: boolean;
+  /** Only the menu row: no guarantee strip or press logos above it. */
+  compact?: boolean;
 }) {
   const rightNav = RIGHT_NAV.filter((item) => !(hideAffiliate && item.href === AFFILIATE_HREF));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,9 +65,12 @@ export function MarketingNav({
   return (
     <div id="top" className="relative z-50 w-full">
       {/* Fixed to top on mobile (same pattern as bottom Unlock bar) */}
-      <MobileGuaranteeStrip />
-
-      <PressLogosStrip className="border-b border-white/10" />
+      {compact ? null : (
+        <>
+          <MobileGuaranteeStrip />
+          <PressLogosStrip className="border-b border-white/10" />
+        </>
+      )}
 
       <div>
         <header className="relative z-50 border-b border-white/10 bg-black/70 backdrop-blur-md">

@@ -3,7 +3,14 @@ import { UnlockLink } from "@/components/UnlockLink";
 import { heroImageSources } from "@/lib/heroImage";
 
 /** Pinned bottom buy bar — compact thumb + title + Unlock only. */
-export function StickyCheckoutBar({ pack }: { pack: LandingPack }) {
+export function StickyCheckoutBar({
+  pack,
+  showCompare = true,
+}: {
+  pack: LandingPack;
+  /** Set false on pages that do not show a crossed-out price. */
+  showCompare?: boolean;
+}) {
   const hero = heroImageSources(pack.heroImage);
 
   return (
@@ -23,7 +30,9 @@ export function StickyCheckoutBar({ pack }: { pack: LandingPack }) {
             {pack.title}
           </p>
           <p className="mt-1 font-mono text-[11px] tracking-[0.08em] text-[#c8d5cf]/85 sm:mt-1.5 sm:text-[13px] md:text-[14px] lg:text-[15px]">
-            <span className="mr-2 text-white/60 line-through">{pack.comparePrice}</span>
+            {showCompare ? (
+              <span className="mr-2 text-white/60 line-through">{pack.comparePrice}</span>
+            ) : null}
             <span className="font-bold text-[#f5c814]">{pack.displayPrice}</span>
             <span className="text-white/65"> {pack.billingLabel}</span>
           </p>
