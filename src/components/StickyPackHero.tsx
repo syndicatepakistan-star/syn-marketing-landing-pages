@@ -397,7 +397,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                     <ul className="mt-4 space-y-2">
                       {[
                         "Lifetime access — every protocol unlocked",
-                        isMoneyMastery ? "251 video lessons included" : "28 real project builds included",
+                        pack.includedLine,
                         "Free Founder Audit if you claim our Guarantee ($7k worth)",
                       ].map((line) => (
                         <li key={line} className="flex items-start gap-2 font-body text-[13px] text-[#edf7f2]/92">

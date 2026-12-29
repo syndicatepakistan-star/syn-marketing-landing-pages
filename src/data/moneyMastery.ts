@@ -95,6 +95,7 @@ export const MONEY_MASTERY_PACK: LandingPack = {
       tone: "violet",
     },
   ],
+  includedLine: "251 video lessons included",
   promise: {
     line: "Get every Syndicate course with one payment",
     detail: "251 video lessons on AI, online business, trading and discipline. No subscription.",

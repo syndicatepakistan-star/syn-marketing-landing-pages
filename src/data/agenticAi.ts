@@ -52,6 +52,7 @@ export const AGENTIC_AI_PACK: LandingPack = {
     { value: "29", unit: "Hrs", label: "Watch Time", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  includedLine: "30 real project builds included",
   promise: {
     line: "Build AI assistants and apps that do your repetitive work",
     detail: "26 lessons and 30 projects, made for beginners. You don't have to write code from scratch.",
