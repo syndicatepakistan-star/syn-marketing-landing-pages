@@ -41,6 +41,8 @@ export type LandingPack = {
   programsUrl: string;
   /** What the buyer will be able to do. Shown first on the page. No income claims. */
   promise?: { line: string; detail: string };
+  /** What the purchase box says is included. Each pack's own count, never another pack's. */
+  includedLine: string;
   displayPrice: string;
   comparePrice: string;
   modulePrice: string;

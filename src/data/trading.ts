@@ -51,6 +51,7 @@ export const TRADING_PACK: LandingPack = {
     { value: "21", unit: "Hrs", label: "Watch Time", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  includedLine: "23 trading strategies included",
   promise: {
     line: "Learn to read price charts and plan trades with clear rules",
     detail: "53 lessons and 23 strategies for stocks, forex and crypto. Trading is risky and you can lose money.",
