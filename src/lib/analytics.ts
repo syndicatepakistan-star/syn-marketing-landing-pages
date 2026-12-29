@@ -10,6 +10,9 @@
  * "essential") is honoured if present; an unknown value disables GTM.
  */
 
+import { countFunnelStep } from "@/lib/funnelCount";
+import { getGrinAttribution } from "@/lib/grin";
+
 export const GTM_ID = "GTM-WBW2KZV6";
 const CONSENT_KEY = "syndicate_cookie_consent";
 const GTM_LOAD_FLOOR_MS = 12000;
@@ -70,6 +73,12 @@ export function trackEvent(event: string, params: DataLayerEvent = {}) {
   dataLayer().push({ event, ...params });
 }
 
+/** Which creator link brought this visitor. Empty strings when there is none. */
+function creatorFields() {
+  const a = getGrinAttribution();
+  return { creator_id: a?.creatorId ?? "", creator_link_id: a?.affiliateLinkId ?? "" };
+}
+
 /**
  * `begin_checkout` in the same shape as the main site (Frontend-Dashboard gtmCommerce.ts),
  * so the existing "CE - begin_checkout" GA4 / Google Ads / Meta tags and the
@@ -85,6 +94,7 @@ export function trackBeginCheckout(input: {
   const price = Number.isFinite(value) ? value : 0;
   const currency = (input.currency || "USD").toUpperCase();
   const item = { item_id: input.plan, item_name: input.itemName || input.plan, price, quantity: 1 };
+  countFunnelStep("begin_checkout");
   if (typeof window === "undefined" || !consentAllowsGtm()) return;
   dataLayer().push({ ecommerce: null });
   trackEvent("begin_checkout", {
@@ -94,15 +104,24 @@ export function trackBeginCheckout(input: {
     checkout_value: price,
     checkout_currency: currency,
     page_path: window.location.pathname,
+    ...creatorFields(),
   });
 }
 
 /** SPA page view (configure a GTM Custom Event trigger on `landing_page_view`). */
 export function trackPageView(path: string) {
+  countFunnelStep("landing_page_view");
   trackEvent("landing_page_view", {
     page_path: path,
     page_location: window.location.href,
     page_title: document.title,
     page_referrer: document.referrer || undefined,
+    ...creatorFields(),
   });
+}
+
+/** The visitor kept the page visible for 10 seconds (`landing_engaged_10s`). */
+export function trackEngaged(path: string) {
+  countFunnelStep("landing_engaged_10s");
+  trackEvent("landing_engaged_10s", { page_path: path, ...creatorFields() });
 }

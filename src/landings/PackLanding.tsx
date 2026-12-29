@@ -4,8 +4,8 @@ import { ModuleOfferCard } from "@/components/ModuleOfferCard";
 import { StickyPackHero } from "@/components/StickyPackHero";
 import { MarketingNav } from "@/components/MarketingNav";
 import { StickyCheckoutBar } from "@/components/StickyCheckoutBar";
-import { packSeo } from "@/lib/packSeo";
 import { schedulePrimaryCheckoutPrefetch } from "@/lib/prefetchCheckout";
+import { usePackHead } from "@/lib/usePackHead";
 
 /** Money Mastery included vault → its own landing (browse all videos). */
 const BUNDLE_VIEW_ALL_HREF: Record<string, string> = {
@@ -16,25 +16,9 @@ const BUNDLE_VIEW_ALL_HREF: Record<string, string> = {
   trading: "/trading",
 };
 
-function setMeta(selector: string, attr: string, value: string) {
-  const el = document.querySelector(selector);
-  if (el) el.setAttribute(attr, value);
-}
-
 /** Shared marketing landing shell — pass any pack catalog. */
 export function PackLanding({ pack }: { pack: LandingPack }) {
-  // Browser tab + share tags — each landing used to inherit the AI Content title from index.html.
-  useEffect(() => {
-    const seo = packSeo(pack);
-    document.title = seo.title;
-    setMeta('meta[property="og:title"]', "content", seo.title);
-    setMeta('meta[name="twitter:title"]', "content", seo.title);
-    setMeta('meta[name="description"]', "content", seo.description);
-    setMeta('meta[property="og:description"]', "content", seo.description);
-    setMeta('meta[name="twitter:description"]', "content", seo.description);
-    setMeta('meta[property="og:url"]', "content", seo.url);
-    setMeta('link[rel="canonical"]', "href", seo.url);
-  }, [pack]);
+  usePackHead(pack);
 
   // Idle prefetch primary pack Unlock only — never demos / module cards.
   useEffect(() => {
