@@ -8,10 +8,10 @@ export const FOCUS_PROMISE = {
   sub: "29 step-by-step lessons take you from picking a niche to a finished video. No camera and no editing experience needed.",
 };
 
-/** Lesson preview on the first screen. `startAt` is the second the clip opens on. */
+/** Lesson preview on the first screen. `startAt` is the second the clip opens on, after the logo intro. */
 export const FOCUS_CLIP = {
-  slug: "ai_content_c03",
-  startAt: 0,
+  slug: "ai_content_c23",
+  startAt: 9,
   label: "Watch a lesson preview",
 };
 
