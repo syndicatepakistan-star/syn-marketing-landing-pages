@@ -52,6 +52,10 @@ export const AGENTIC_AI_PACK: LandingPack = {
     { value: "29", unit: "Hrs", label: "Watch Time", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  promise: {
+    line: "Build AI assistants and apps that do your repetitive work",
+    detail: "26 lessons and 30 projects, made for beginners. You don't have to write code from scratch.",
+  },
   teaser:
     "Spending hours on repetitive administrative workflows, sorting through an overloaded inbox, or shelving software ideas because you lack a traditional computer science background is no longer necessary. The Agentic AI Masterclass Bundle provides a structured, beginner-accessible engineering roadmap designed to give you complete operational control over modern AI tools—without requiring you to write traditional code from scratch.",
   detailDescription:

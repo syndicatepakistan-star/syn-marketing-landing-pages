@@ -38,6 +38,10 @@ export const BUSINESS_BEHAVIOURAL_PSYCHOLOGY_PACK: LandingPack = {
     { value: "$199", unit: "", label: "Unlock All", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  promise: {
+    line: "Build the discipline to start, stay consistent and handle risk",
+    detail: "11 programmes in 93 video lessons on habits, money and decisions.",
+  },
   teaser:
     "Business fails when behaviour fails. These 11 programmes install the operator psychology elite operators use under pressure — discipline, risk doctrine, consistency, and capital philosophy matched to real execution.",
   detailDescription:

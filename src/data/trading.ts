@@ -51,6 +51,10 @@ export const TRADING_PACK: LandingPack = {
     { value: "21", unit: "Hrs", label: "Watch Time", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  promise: {
+    line: "Learn to read price charts and plan trades with clear rules",
+    detail: "53 lessons and 23 strategies for stocks, forex and crypto. Trading is risky and you can lose money.",
+  },
   teaser:
     "Reading live price charts without a structured framework often leads to emotional entries, premature exits, and avoidable capital loss. The Trading Advanced Technical Analysis Pack distills 53 progressive lessons into a cohesive, rule-based market methodology designed to take beginners from chart confusion to disciplined, objective execution.",
   detailDescription:
