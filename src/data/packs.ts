@@ -1,5 +1,5 @@
 import { AI_CONTENT_PACK } from "@/data/aiContentAutomation";
-import { MONEY_MASTERY_PACK } from "@/data/moneyMastery";
+import { MONEY_MASTERY_PACK, MONEY_MASTERY_VIDEO_COUNT } from "@/data/moneyMastery";
 import { AGENTIC_AI_PACK } from "@/data/agenticAi";
 import { TRADING_PACK } from "@/data/trading";
 import { BUSINESS_BEHAVIOURAL_PSYCHOLOGY_PACK } from "@/data/businessBehaviouralPsychology";
@@ -30,7 +30,9 @@ export function storyForPack(pack: LandingPack): PackStory {
     socialProof: {
       rating: "4.9",
       reviewsLabel: "operator reviews",
-      servingsLabel: `${videoStat?.value ?? ""}${videoStat?.unit ? ` ${videoStat.unit}` : ""} · lifetime vault`,
+      servingsLabel: isBundle
+        ? `${MONEY_MASTERY_VIDEO_COUNT} Videos · lifetime vault`
+        : `${videoStat?.value ?? ""}${videoStat?.unit ? ` ${videoStat.unit}` : ""} · lifetime vault`,
     },
     credibility: {
       eyebrow: "Operators' Choice",
@@ -38,7 +40,7 @@ export function storyForPack(pack: LandingPack): PackStory {
     },
     benefitPills: isBundle
       ? [
-          "130+ lessons across 5 vaults",
+          `${MONEY_MASTERY_VIDEO_COUNT} lessons across 5 vaults`,
           "Lifetime unlock · one checkout",
           "Dashboard + affiliate + certification",
           "Matched to real operator execution — not guru theater",

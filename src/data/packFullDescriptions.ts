@@ -15,9 +15,9 @@ Full Advanced Technical Trading Pack: 53 comprehensive lessons (20 hrs 46 min 48
 Platform & Ecosystem Access: Full access to The Syndicate Dashboard, Syndicate Affiliate Programmes, and official Syndicate Certification.
 
 What You Will Learn
-130+ Individual Video Lessons across technical automation, content systems, financial markets, and venture building.
-11 Business Behavioural Psychology Programmes.
-11 Real-World Digital Business Model Blueprints.
+251 Individual Video Lessons across technical automation, content systems, financial markets, and venture building.
+11 Business Behavioural Psychology Programmes (93 videos).
+11 Real-World Digital Business Model Blueprints (50 videos).
 26 Core Modules — Agentic AI Engineering & Automation Pack.
 29 Core Modules — AI Content Automation & Faceless Media Pack.
 53 Lessons — Advanced Candlestick Technical Analysis Pack (4 specialized sub-packs).

@@ -39,6 +39,8 @@ export type LandingPack = {
   heroImage: string;
   checkoutUrl: string;
   programsUrl: string;
+  /** What the buyer will be able to do. Shown first on the page. No income claims. */
+  promise?: { line: string; detail: string };
   displayPrice: string;
   comparePrice: string;
   modulePrice: string;
@@ -121,4 +123,15 @@ export function buildModules(opts: {
       ...stats,
     };
   });
+}
+
+/** Real saving between a pack's two shown prices, rounded down so it is never overstated. */
+export function packSaving(pack: Pick<LandingPack, "displayPrice" | "comparePrice">) {
+  const now = Number(pack.displayPrice.replace(/[^0-9.]/g, ""));
+  const before = Number(pack.comparePrice.replace(/[^0-9.]/g, ""));
+  if (!(now > 0 && before > now)) return null;
+  return {
+    percent: Math.floor(((before - now) / before) * 100),
+    amount: `$${(before - now).toLocaleString("en-US")}`,
+  };
 }

@@ -81,6 +81,10 @@ export const BUSINESS_MODELS_PACK: LandingPack = {
     { value: "$175", unit: "", label: "Unlock All", tone: "pink" },
     { value: "1", unit: "Payment", label: "Lifetime Access", tone: "violet" },
   ],
+  promise: {
+    line: "Pick an online business and learn to build it step by step",
+    detail: "11 business models in 50 video lessons, from AI content and apps to eBooks and clothing.",
+  },
   teaser:
     "Eleven real-world business model blueprints for building and monetising digital businesses — practical operator systems, not theory lectures.",
   detailDescription:

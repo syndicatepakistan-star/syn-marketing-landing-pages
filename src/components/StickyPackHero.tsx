@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { STORY_LEFT_GUARANTEE_TILES } from "@/data/aiContentStory";
 import { storyForPack } from "@/data/packs";
-import type { LandingPack } from "@/data/packTypes";
+import { packSaving, type LandingPack } from "@/data/packTypes";
 import type { NeonTone } from "@/content/syndicateEmailArchive";
 import { FOUNDER_AUDIT_CLIPS } from "@/data/founderAuditClips";
 import { AuditClipPlayer } from "@/components/AuditClipPlayer";
@@ -92,6 +92,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
   const imageOpacity = 1 - gridT * 0.72;
   const hero = heroImageSources(pack.heroImage);
   const isMoneyMastery = pack.plan === "bundle";
+  const saving = packSaving(pack);
 
   return (
     <>
@@ -100,6 +101,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
         ref={sectionRef}
         className="landing-shell relative z-10 scroll-mt-28 pt-4 lg:pt-6"
       >
+        {pack.promise ? <PackPromise promise={pack.promise} className="mb-4 lg:hidden" /> : null}
         <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2 lg:items-start lg:gap-0">
           {/* LEFT — image + guarantee tiles; sticky split only from lg */}
           <div className="relative min-w-0 lg:sticky lg:top-[7.5rem] lg:h-[calc(100dvh-9.5rem)] lg:self-start">
@@ -272,6 +274,7 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                   </>
                 )}
               </h1>
+              {pack.promise ? <PackPromise promise={pack.promise} className="mt-5 hidden lg:block" /> : null}
 
               <WhatYouGetStats
                 stats={pack.stats}
@@ -368,9 +371,11 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                       <p className="font-thryon text-lg tracking-tight text-white sm:text-xl">
                         Full vault · {pack.modules.length} modules
                       </p>
-                      <span className="rounded-full bg-[#f5c814]/20 px-2 py-0.5 font-mono text-[9px] font-black tracking-[0.12em] text-[#f5c814] uppercase">
-                        32% off
-                      </span>
+                      {saving ? (
+                        <span className="rounded-full bg-[#f5c814]/20 px-2 py-0.5 font-mono text-[9px] font-black tracking-[0.12em] text-[#f5c814] uppercase">
+                          {saving.percent}% off
+                        </span>
+                      ) : null}
                     </div>
                     <div className="mt-3 flex flex-wrap items-end gap-2">
                       <span className="font-mono text-sm text-white/60 line-through">{pack.comparePrice}</span>
@@ -383,14 +388,16 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                       <span className="font-mono text-[10px] font-bold tracking-[0.08em] text-pink-200 uppercase">
                         Final price {pack.displayPrice}
                       </span>
-                      <span className="font-mono text-[10px] font-black text-[#f5c814]">
-                        Save $72
-                      </span>
+                      {saving ? (
+                        <span className="font-mono text-[10px] font-black text-[#f5c814]">
+                          Save {saving.amount}
+                        </span>
+                      ) : null}
                     </div>
                     <ul className="mt-4 space-y-2">
                       {[
                         "Lifetime access — every protocol unlocked",
-                        "28 real project builds included",
+                        isMoneyMastery ? "251 video lessons included" : "28 real project builds included",
                         "Free Founder Audit if you claim our Guarantee ($7k worth)",
                       ].map((line) => (
                         <li key={line} className="flex items-start gap-2 font-body text-[13px] text-[#edf7f2]/92">
@@ -515,6 +522,24 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
         </div>
       </section>
     </>
+  );
+}
+
+/** What the buyer will be able to do: above the artwork on phones, under the title on desktop. */
+function PackPromise({
+  promise,
+  className,
+}: {
+  promise: NonNullable<LandingPack["promise"]>;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <p className="font-thryon text-[clamp(1.4rem,1.1rem+1.4vw,1.9rem)] leading-[1.12] tracking-tight text-white">
+        {promise.line}
+      </p>
+      <p className="mt-2 font-mono text-[14px] leading-relaxed text-[#edf7f2]/90 sm:text-[15px]">{promise.detail}</p>
+    </div>
   );
 }
 

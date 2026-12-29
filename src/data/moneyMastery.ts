@@ -40,6 +40,12 @@ const INCLUDED_VAULTS = [
   },
 ] as const;
 
+/**
+ * Videos in the bundle: 26 Agentic AI + 29 AI Content + 53 Trading + 50 Business Models
+ * + 93 Psychology. Counted from the live public-playlists API on 29 December 2026.
+ */
+export const MONEY_MASTERY_VIDEO_COUNT = 251;
+
 /** Shared Money Mastery Stripe checkout — hero, sticky bar, and included-vault Unlock CTAs. */
 const MONEY_MASTERY_CHECKOUT = syndicateUnlockUrl("bundle", "333");
 
@@ -60,7 +66,13 @@ export const MONEY_MASTERY_PACK: LandingPack = {
   detailsLabel: "View Everything Included",
   projectsHeading: "LIFETIME ACCESS YOU UNLOCK",
   stats: [
-    { value: "11", unit: "Videos", label: "Business Models Programmes", tone: "gold" },
+    {
+      value: "50",
+      unit: "Videos",
+      label: "Business Models Programmes",
+      label2: "11 Real Business Models",
+      tone: "gold",
+    },
     {
       value: "26",
       unit: "Videos",
@@ -75,12 +87,22 @@ export const MONEY_MASTERY_PACK: LandingPack = {
       label2: "Build 28 Real Projects",
       tone: "pink",
     },
-    { value: "11", unit: "Videos", label: "Business Behaviour Psychology", tone: "violet" },
+    {
+      value: "93",
+      unit: "Videos",
+      label: "Business Behaviour Psychology",
+      label2: "11 Programmes",
+      tone: "violet",
+    },
   ],
+  promise: {
+    line: "Get every Syndicate course with one payment",
+    detail: "251 video lessons on AI, online business, trading and discipline. No subscription.",
+  },
   teaser:
     "Money Mastery is The Syndicate's flagship, all-access educational vault—engineered to equip aspiring builders, operators, and independent traders with practical command over modern wealth creation, scalable digital systems, and disciplined execution. Rather than offering fragmented theory, a single enrollment unlocks permanent, unrestricted access to five complete technical and strategic curricula under one roof.",
   detailDescription:
-    "One checkout at $333 (compare $555) unlocks Full Agentic AI, AI Content Automation, Real World Business Models, Business Behavioural Psychology, Advanced Technical Trading, Syndicate Dashboard, Affiliate Programmes, and Certification. All-Inclusive Lifetime Access: 133 total video lessons across 5 core tracks · One single lifetime payment with zero recurring fees, hidden tiers, or ongoing obligations.",
+    "One checkout at $333 (compare $555) unlocks Full Agentic AI, AI Content Automation, Real World Business Models, Business Behavioural Psychology, Advanced Technical Trading, Syndicate Dashboard, Affiliate Programmes, and Certification. All-Inclusive Lifetime Access: 251 total video lessons across 5 core tracks · One single lifetime payment with zero recurring fees, hidden tiers, or ongoing obligations.",
   buildHighlights: MONEY_MASTERY_ALL_INCLUSIONS,
   modules: buildModules({
     seeds: INCLUDED_VAULTS.map((m) => ({
