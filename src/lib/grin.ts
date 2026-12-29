@@ -94,6 +94,11 @@ export function initGrin() {
   document.head.appendChild(s);
 }
 
+/** True when this page view came from a GRIN creator link. */
+export function landedFromGrinLink(): boolean {
+  return landed !== null;
+}
+
 /** Creator attribution for this visitor: this visit's link first, then a saved one. */
 export function getGrinAttribution(): GrinAttribution | null {
   if (typeof window === "undefined") return null;

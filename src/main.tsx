@@ -4,6 +4,7 @@ import App from "./App";
 import { armStripeTestEmailFromLocation } from "./lib/stripeTestMode";
 import { initAnalytics } from "./lib/analytics";
 import { initGrin } from "./lib/grin";
+import { initAffiliate } from "./lib/affiliate";
 import { initEmailCampaign } from "./lib/emailCampaign";
 import "./index.css";
 
@@ -15,6 +16,9 @@ initAnalytics();
 
 // GRIN creator tracking. Not deferred: it must see the creator link the visitor landed on.
 initGrin();
+
+// Creator links of the website's own affiliate programme (`?aff=…`).
+initAffiliate();
 
 // Remembers which email offer the visitor came from.
 initEmailCampaign();
