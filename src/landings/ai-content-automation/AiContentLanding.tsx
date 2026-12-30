@@ -41,6 +41,31 @@ function BuyButton() {
   );
 }
 
+/** Numbered from `start`, so the opened half carries on from the first half. */
+function ProjectList({
+  projects,
+  start,
+  className = "",
+}: {
+  projects: readonly string[];
+  start: number;
+  className?: string;
+}) {
+  return (
+    <ol
+      start={start}
+      className={`grid gap-x-8 gap-y-2 font-mono text-[15px] text-[#edf7f2] sm:grid-cols-2 ${className}`}
+    >
+      {projects.map((project, i) => (
+        <li key={project} className="flex gap-2">
+          <span className="w-8 shrink-0 text-right font-bold tabular-nums text-emerald-300">{start + i}.</span>
+          <span>{project}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Lesson({ lesson }: { lesson: LandingModule }) {
   // Demo buttons contact the video host as soon as they mount, so add each one only when its lesson opens.
   const [opened, setOpened] = useState(false);
@@ -201,20 +226,12 @@ export function AiContentLanding() {
           </div>
 
           <h3 className="mt-10 font-thryon text-xl tracking-tight text-white">Projects you will build</h3>
-          <ul className="mt-3 grid gap-x-8 gap-y-2 font-mono text-[15px] text-[#edf7f2] sm:grid-cols-2">
-            {firstProjects.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+          <ProjectList projects={firstProjects} start={1} className="mt-3" />
           <details className="group mt-2">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center font-mono text-[14px] font-bold text-emerald-300 underline underline-offset-4 group-open:hidden [&::-webkit-details-marker]:hidden">
-              See the other {otherProjects.length}
+              See projects {firstProjects.length + 1} to {firstProjects.length + otherProjects.length}
             </summary>
-            <ul className="grid gap-x-8 gap-y-2 font-mono text-[15px] text-[#edf7f2] sm:grid-cols-2">
-              {otherProjects.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+            <ProjectList projects={otherProjects} start={firstProjects.length + 1} />
           </details>
         </section>
 
