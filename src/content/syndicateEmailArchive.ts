@@ -17,11 +17,11 @@ export const SYNDICATE_GUARANTEE = {
     },
     {
       title: "48 Hour Refund or Replacement",
-      body: "A 100% refund processed within 48 hours, OR a free replacement program of your choice.",
+      body: "If you use the course and don't get results, claim within 30 days of buying. You get a 100% refund processed within 48 hours, OR a free replacement program of your choice.",
     },
     {
       title: "No Hidden Costs",
-      body: "No Hidden Obligations. No Strings Attached.",
+      body: "One payment. No hidden fees.",
     },
   ],
 } as const;
@@ -200,7 +200,7 @@ export const FIVE_QUESTIONS_VS_SCAMMERS = {
     {
       n: 1,
       q: "Can I actually trust your guarantee?",
-      a: "The Syndicate operates on honor and absolute transparency. Our Guarantee is a binding contract. If you execute our systems and don't get results, you will not be ghosted by a bot. You'll get a full refund within 48 hours (or a replacement program). AND you get a private audit call with our Founder to figure out exactly why you failed. We're not afraid of refunds because our systems actually work.",
+      a: "The Syndicate operates on honor and absolute transparency. Our Guarantee is a binding contract. If you execute our systems and don't get results, claim within 30 days of buying and you will not be ghosted by a bot. You'll get a full refund within 48 hours (or a replacement program). AND you get a private audit call with our Founder to figure out exactly why you failed. We're not afraid of refunds because our systems actually work.",
     },
     {
       n: 2,
@@ -210,7 +210,7 @@ export const FIVE_QUESTIONS_VS_SCAMMERS = {
     {
       n: 3,
       q: "Is this $75 programme just bait?",
-      a: "We despise predatory sales tactics. The Syndicate programs are real world business models and business behavioural techniques that use zero-inventory, low start up cost strategies that are actionable immediately. You receive the complete operating system for $75. No hidden costs. No hidden obligations. No strings attached. The Syndicate foundation is built on Honour and Integrity.",
+      a: "We despise predatory sales tactics. The Syndicate programs are real world business models and business behavioural techniques that use zero-inventory, low start up cost strategies that are actionable immediately. You receive the complete operating system for $75. No hidden costs. The Syndicate foundation is built on Honour and Integrity.",
     },
     {
       n: 4,
@@ -226,7 +226,7 @@ export const FIVE_QUESTIONS_VS_SCAMMERS = {
   stats: [
     { value: "14+", label: "Years of Experience" },
     { value: "97%", label: "Member Satisfaction" },
-    { value: "100%", label: "Refundable" },
+    { value: "30 Days", label: "To Claim Our Guarantee" },
   ],
 } as const;
 

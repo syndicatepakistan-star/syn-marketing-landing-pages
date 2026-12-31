@@ -28,14 +28,14 @@ const ITEMS: readonly StripItem[] = [
   {
     id: "refund",
     label: "48 Hour Refund",
-    lines: ["or Replacement"],
+    lines: ["or Replacement", "No results? Claim", "in 30 days"],
     color: "#60a5fa",
     glow: "rgba(96, 165, 250, 0.85)",
   },
   {
     id: "costs",
     label: "No Hidden Costs",
-    lines: ["No Strings Attached"],
+    lines: ["One Payment"],
     color: "#fb923c",
     glow: "rgba(251, 146, 60, 0.85)",
   },
