@@ -35,7 +35,8 @@ export const FOCUS_PROJECTS = [
 ] as const;
 
 export const FOCUS_REFUND = [
-  "A 100% refund, processed within 48 hours, or a free replacement programme. You choose.",
+  "Use the course and don't get results? You get a 100% refund, processed within 48 hours, or a free replacement programme. You choose.",
+  "Claim within 30 days of buying.",
   "A free audit call with our founder if you claim the guarantee.",
   "One payment. No subscription and no hidden costs.",
 ] as const;

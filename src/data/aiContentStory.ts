@@ -93,6 +93,8 @@ export const STORY_LEFT_GUARANTEE_TILES = [
     lines: [
       { text: "48 Hour Refund", emphasis: "primary" as const },
       { text: "or Replacement", emphasis: "secondary" as const },
+      { text: "If you use it and get no results", emphasis: "secondary" as const },
+      { text: "Claim within 30 days", emphasis: "secondary" as const },
     ],
   },
   {
@@ -100,7 +102,7 @@ export const STORY_LEFT_GUARANTEE_TILES = [
     icon: "/assets/icons/no-strings-handshake.webp",
     lines: [
       { text: "No Hidden Costs", emphasis: "primary" as const },
-      { text: "No Hidden Obligations", emphasis: "secondary" as const },
+      { text: "One Payment", emphasis: "secondary" as const },
       { text: "No Strings Attached", emphasis: "secondary" as const },
     ],
   },

@@ -56,7 +56,7 @@ export function storyForPack(pack: LandingPack): PackStory {
     trustCards: [
       {
         title: "Bulletproof guarantee posture",
-        body: "Founder audit path, refund/replacement posture, and no hidden obligations — same Syndicate honor stack.",
+        body: "Founder audit path, refund or replacement if you use it and get no results, claimed within 30 days — same Syndicate honor stack.",
       },
       {
         title: "Real builds, not theory",

@@ -161,7 +161,7 @@ export function AiContentLanding() {
               <BuyButton />
             </div>
             <p className="mt-2.5 text-center font-mono text-[13px] leading-snug text-[#c8d5cf]">
-              Full refund or replacement guarantee
+              Refund or replacement if you use it and get no results. Claim within 30 days.
             </p>
           </div>
         </section>
@@ -237,7 +237,7 @@ export function AiContentLanding() {
 
         <section id="guarantee" className={`${SHELL} scroll-mt-28 pt-14 lg:pt-20`}>
           <div className="rounded-2xl border border-[#f5c814]/50 bg-black/75 p-5 sm:p-7">
-            <h2 className={HEADING}>If it isn't right for you</h2>
+            <h2 className={HEADING}>If you don't get results</h2>
             <ul className="mt-3 space-y-2.5 font-mono text-[15px] leading-relaxed text-[#edf7f2]">
               {FOCUS_REFUND.map((line) => (
                 <li key={line}>{line}</li>
