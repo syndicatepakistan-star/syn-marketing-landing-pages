@@ -35,7 +35,7 @@ const ITEMS: readonly StripItem[] = [
   {
     id: "costs",
     label: "No Hidden Costs",
-    lines: ["One Payment"],
+    lines: ["One Payment", "No Strings Attached"],
     color: "#fb923c",
     glow: "rgba(251, 146, 60, 0.85)",
   },

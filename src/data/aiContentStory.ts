@@ -103,6 +103,7 @@ export const STORY_LEFT_GUARANTEE_TILES = [
     lines: [
       { text: "No Hidden Costs", emphasis: "primary" as const },
       { text: "One Payment", emphasis: "secondary" as const },
+      { text: "No Strings Attached", emphasis: "secondary" as const },
     ],
   },
 ] as const;

@@ -21,7 +21,7 @@ export const SYNDICATE_GUARANTEE = {
     },
     {
       title: "No Hidden Costs",
-      body: "One payment. No hidden fees.",
+      body: "One payment. No Strings Attached.",
     },
   ],
 } as const;
@@ -210,7 +210,7 @@ export const FIVE_QUESTIONS_VS_SCAMMERS = {
     {
       n: 3,
       q: "Is this $75 programme just bait?",
-      a: "We despise predatory sales tactics. The Syndicate programs are real world business models and business behavioural techniques that use zero-inventory, low start up cost strategies that are actionable immediately. You receive the complete operating system for $75. No hidden costs. The Syndicate foundation is built on Honour and Integrity.",
+      a: "We despise predatory sales tactics. The Syndicate programs are real world business models and business behavioural techniques that use zero-inventory, low start up cost strategies that are actionable immediately. You receive the complete operating system for $75. No hidden costs. No hidden obligations. No strings attached. The Syndicate foundation is built on Honour and Integrity.",
     },
     {
       n: 4,
