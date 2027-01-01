@@ -13,8 +13,6 @@ export const STORY_CHAPTERS = AI_CONTENT_CHAPTERS;
 export const STORY_FROM_EMAILS = AI_CONTENT_LONG_STORY;
 
 export const STORY_SOCIAL_PROOF = {
-  rating: "4.9",
-  reviewsLabel: "operator reviews",
   servingsLabel: "29 protocols · 13+ hrs of war-room training",
 };
 
