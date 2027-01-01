@@ -28,8 +28,6 @@ export function storyForPack(pack: LandingPack): PackStory {
 
   return {
     socialProof: {
-      rating: "4.9",
-      reviewsLabel: "operator reviews",
       servingsLabel: isBundle
         ? `${MONEY_MASTERY_VIDEO_COUNT} Videos · lifetime vault`
         : `${videoStat?.value ?? ""}${videoStat?.unit ? ` ${videoStat.unit}` : ""} · lifetime vault`,

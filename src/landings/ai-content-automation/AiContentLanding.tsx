@@ -18,7 +18,6 @@ import { resolveDemoChapters } from "@/data/demoLinks";
 import type { LandingModule } from "@/data/packTypes";
 import { PRESS_FEATURED_LOGOS } from "@/data/pressLogos";
 import { schedulePrimaryCheckoutPrefetch } from "@/lib/prefetchCheckout";
-import { storyForPack } from "@/data/packs";
 import { usePackHead } from "@/lib/usePackHead";
 
 const SHELL = "mx-auto w-[calc(100%-2rem)] max-w-[70rem]";
@@ -31,7 +30,6 @@ const SUMMARY =
 const PLUS =
   "shrink-0 text-xl leading-none text-emerald-300 transition-transform group-open:rotate-45 motion-reduce:transition-none";
 
-const { socialProof } = storyForPack(pack);
 
 function BuyButton() {
   return (
@@ -139,12 +137,6 @@ export function AiContentLanding() {
             </h1>
             <p className="mt-2.5 max-w-xl font-mono text-[14px] leading-relaxed text-[#c8d5cf] sm:text-base lg:mt-4">
               {FOCUS_PROMISE.sub}
-            </p>
-            <p className="mt-2.5 flex items-center gap-2 font-mono text-[14px] text-white/85">
-              <span aria-hidden className="text-[#f5c814]">
-                ★★★★★
-              </span>
-              {socialProof.rating} {socialProof.reviewsLabel}
             </p>
           </div>
 

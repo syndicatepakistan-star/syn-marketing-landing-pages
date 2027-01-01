@@ -59,7 +59,7 @@ export type LandingPack = {
 };
 
 export type PackStory = {
-  socialProof: { rating: string; reviewsLabel: string; servingsLabel: string };
+  socialProof: { servingsLabel: string };
   credibility: { eyebrow: string; line: string };
   benefitPills: readonly string[];
   trustCards: readonly { title: string; body: string }[];

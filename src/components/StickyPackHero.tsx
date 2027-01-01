@@ -226,13 +226,6 @@ export function StickyPackHero({ pack }: { pack: LandingPack }) {
                 id="proof"
                 className="flex scroll-mt-28 flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[13px] tracking-[0.08em] text-[#c8d5cf]/90 sm:text-[15px] lg:text-[16px]"
               >
-                <span className="text-[15px] text-[#f5c814] sm:text-[17px] lg:text-[18px]">★★★★★</span>
-                <span>
-                  {story.socialProof.rating} {story.socialProof.reviewsLabel}
-                </span>
-                <span className="text-white/50" aria-hidden>
-                  |
-                </span>
                 <span>{story.socialProof.servingsLabel}</span>
               </div>
 
